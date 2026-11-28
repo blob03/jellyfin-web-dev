@@ -301,19 +301,49 @@ export class UserSettings {
         return toBoolean(this.get('enableBackdrops', false), false);
     }
 
-   /**
+    /**
      * Get or set 'Clock' state.
      * @param {boolean|undefined} [val] - Flag to enable 'Clock' or undefined.
      * @return {boolean} 'Clock' state.
      */
     enableClock(val) {
         if (val !== undefined) {
-            return this.set('enableClock', val.toString(), false);
+            return this.set('enableClock', val.toString());
         }
 
-        return toBoolean(this.get('enableClock', false), false);
+        return toBoolean(this.get('enableClock'), false);
     }
-	
+
+    /**
+     * Get or set 'Clock' time format index.
+     * @param {int|undefined} [val] - index of time format or undefined.
+     * @return {saved index of time format}.
+     */
+    clockTimeFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockTimeFmt', val.toString());
+        }
+        val = this.get('clockTimeFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
+    }
+
+    /**
+     * Get or set 'Clock' date format index.
+     * @param {int|undefined} [val] - index of date format or undefined.
+     * @return {saved index of date format}.
+     */
+    clockDateFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockDateFmt', val.toString());
+        }
+        val = this.get('clockDateFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
+    }
+
     /**
      * Get or set 'disableCustomCss' state.
      * @param {boolean|undefined} [val] - Flag to enable 'disableCustomCss' or undefined.
@@ -741,6 +771,8 @@ export const preferFmp4HlsContainer = currentSettings.preferFmp4HlsContainer.bin
 export const limitSegmentLength = currentSettings.limitSegmentLength.bind(currentSettings);
 export const enableCinemaMode = currentSettings.enableCinemaMode.bind(currentSettings);
 export const enableClock = currentSettings.enableClock.bind(currentSettings);
+export const clockTimeFmt = currentSettings.clockTimeFmt.bind(currentSettings);
+export const clockDateFmt = currentSettings.clockDateFmt.bind(currentSettings);
 export const selectAudioNormalization = currentSettings.selectAudioNormalization.bind(currentSettings);
 export const enableNextVideoInfoOverlay = currentSettings.enableNextVideoInfoOverlay.bind(currentSettings);
 export const enableVideoRemainingTime = currentSettings.enableVideoRemainingTime.bind(currentSettings);
