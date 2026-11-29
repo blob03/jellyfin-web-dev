@@ -25,7 +25,7 @@ import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
 import datetime from '../scripts/datetime';
-import { enableClock, clockTimeFmt, clockDateFmt } from './settings/userSettings';
+import { enableClock, clockTimeFmt, clockDateFmt, clockDateHidden } from './settings/userSettings';
 
 import '../elements/emby-button/paper-icon-button-light';
 
@@ -215,6 +215,8 @@ function updateHeaderUserButton(src) {
 
 let clockIntervalID;
 let hasClockClickHandler = false;
+const timeFmt = { 'Idx': { 'Max': 4, 'Current': 0 }, 'Hidden': false, 'Current': {} };
+const dateFmt = { 'Idx': { 'Max': 6, 'Current': 0 }, 'Hidden': false, 'Current': {} };
 
 function updateClock() {
     if (clockIntervalID) clearInterval(clockIntervalID);
@@ -232,17 +234,18 @@ function updateClock() {
             hasClockClickHandler = true;
         }
 
+        clockReset(true);
         dateRefresh(0);
         timeRefresh(0);
 
         clockIntervalID = setInterval(function() {
             const x = new Date();
-            const _timestr = datetime.toLocaleTimeString(x, timeFmt.Current.fmt).split(' ');
+            const _timestr = datetime.toLocaleTimeString(x, timeFmt.Current).split(' ');
             currentTimeText.innerText = _timestr[0] ? _timestr[0] : '';
 
             // Refresh the date and AM/PM/TZ markers only once every new hour.
             if (!x.getMinutes() && !x.getSeconds()) {
-                currentDateText.innerText = datetime.toLocaleDateString(x, dateFmt.Current.fmt);
+                currentDateText.innerText = datetime.toLocaleDateString(x, dateFmt.Current);
                 currentNoteText.innerText = (_timestr[1] ? _timestr[1] : '') + (_timestr[2] ? ' ' + _timestr[2] : '');
             }
         }, 1000);
@@ -273,7 +276,7 @@ function scrollDateFmts(ev) {
 function timeRefresh(Next) {
     timeFmt.Current = getTimeFormat(Next);
     const x = new Date();
-    const _timestr = datetime.toLocaleTimeString(x, timeFmt.Current.fmt).split(' ');
+    const _timestr = datetime.toLocaleTimeString(x, timeFmt.Current).split(' ');
     currentTimeText.innerText = _timestr[0] ? _timestr[0] : '';
     currentNoteText.innerText = (_timestr[1] ? _timestr[1] : '') + (_timestr[2] ? ' ' + _timestr[2] : '');
 }
@@ -283,15 +286,17 @@ function dateRefresh(Next) {
     const x = new Date();
     if (dateFmt.Hidden) currentDateButton.classList.add('hide');
     else currentDateButton.classList.remove('hide');
-    currentDateText.innerText = datetime.toLocaleDateString(x, dateFmt.Current.fmt);
+    currentDateText.innerText = datetime.toLocaleDateString(x, dateFmt.Current);
 }
 
-function clockReset() {
-    dateFmt.Hidden = !dateFmt.Hidden;
+function clockReset(val) {
+    if (val === true) { dateFmt.Hidden = clockDateHidden(); } 
+    else {
+        dateFmt.Hidden = !dateFmt.Hidden;
+        clockDateHidden(dateFmt.Hidden);
+    }
     dateRefresh(0);
 }
-
-const timeFmt = { 'Idx': { 'Max': 4, 'Current': 0 }, 'Hidden': false, 'Current': {} };
 
 function getTimeFormat(Next) {
     if (isNaN(Next)) Next = 0;
@@ -320,10 +325,8 @@ function getTimeFormat(Next) {
 
     if (Next) clockTimeFmt(timeFmt.Idx.Current);
 
-    return { 'fmt': fmtTime };
+    return fmtTime;
 }
-
-const dateFmt = { 'Idx': { 'Max': 6, 'Current': 0 }, 'Hidden': false, 'Current': {} };
 
 function getDateFormat(Next) {
     if (isNaN(Next)) Next = 0;
@@ -334,7 +337,7 @@ function getDateFormat(Next) {
     if (dateFmt.Idx.Current < 0) dateFmt.Idx.Current += dateFmt.Idx.Max;
     dateFmt.Idx.Current %= dateFmt.Idx.Max;
 
-    const fmtDate = { 'day': '2-digit', 'month': '2-digit', 'year': '2-digit' };
+    const fmtDate = { 'day': '2-digit', 'month': '2-digit', 'year': '2-digit', 'weekday': undefined };
     switch (dateFmt.Idx.Current) {
         case 0:
             fmtDate['day'] = '2-digit';
@@ -376,7 +379,7 @@ function getDateFormat(Next) {
 
     if (Next) clockDateFmt(dateFmt.Idx.Current);
 
-    return { 'fmt': fmtDate };
+    return fmtDate;
 }
 
 function showSearch() {
