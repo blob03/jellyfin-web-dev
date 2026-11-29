@@ -315,6 +315,19 @@ export class UserSettings {
     }
 
     /**
+     * Get or set 'Date hidden' state.
+     * @param {boolean|undefined} [val] - Flag to hide 'Date' or undefined.
+     * @return {boolean} 'Date hidden' state.
+     */
+    clockDateHidden(val) {
+        if (val !== undefined) {
+            return this.set('clockDateHidden', val.toString());
+        }
+
+        return toBoolean(this.get('clockDateHidden'), false);
+    }
+
+    /**
      * Get or set 'Clock' time format index.
      * @param {int|undefined} [val] - index of time format or undefined.
      * @return {saved index of time format}.
@@ -771,6 +784,7 @@ export const preferFmp4HlsContainer = currentSettings.preferFmp4HlsContainer.bin
 export const limitSegmentLength = currentSettings.limitSegmentLength.bind(currentSettings);
 export const enableCinemaMode = currentSettings.enableCinemaMode.bind(currentSettings);
 export const enableClock = currentSettings.enableClock.bind(currentSettings);
+export const clockDateHidden = currentSettings.clockDateHidden.bind(currentSettings);
 export const clockTimeFmt = currentSettings.clockTimeFmt.bind(currentSettings);
 export const clockDateFmt = currentSettings.clockDateFmt.bind(currentSettings);
 export const selectAudioNormalization = currentSettings.selectAudioNormalization.bind(currentSettings);
