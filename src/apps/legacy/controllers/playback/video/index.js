@@ -1860,7 +1860,10 @@ export default function (view) {
     }, {
         passive: true
     });
-	document.addEventListener('wheel', onWheel, true);
+    dom.addEventListener(view, 'wheel', onWheel, {
+        capture: true,
+        passive: true
+    });
     dom.addEventListener(view, 'dblclick', (e) => {
         if (e.target !== view) return;
         playbackManager.toggleFullscreen(currentPlayer);
