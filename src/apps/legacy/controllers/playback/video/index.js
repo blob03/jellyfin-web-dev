@@ -13,6 +13,7 @@ import inputManager from 'scripts/inputManager';
 import mouseManager from 'scripts/mouseManager';
 import datetime from 'scripts/datetime';
 import itemHelper from 'components/itemHelper';
+import toast from 'components/toast/toast';
 import mediaInfo from 'components/mediainfo/mediainfo';
 import focusManager from 'components/focusManager';
 import Events from 'utils/events';
@@ -383,7 +384,7 @@ export default function (view) {
             stopOsdHideTimer();
         }
     }
-
+	
     function onPointerMove(e) {
         if ((e.pointerType || (layoutManager.mobile ? 'touch' : 'mouse')) === 'mouse') {
             const eventX = e.screenX || e.clientX || 0;
@@ -1460,6 +1461,7 @@ export default function (view) {
         if (e.deltaY > 0) {
             playbackManager.volumeDown(currentPlayer);
         }
+		showOsd();
     }
 
     function onWindowMouseDown(e) {
@@ -1823,7 +1825,7 @@ export default function (view) {
             showOsd();
             return;
         }
-
+ 
         const pointerType = e.pointerType || (layoutManager.mobile ? 'touch' : 'mouse');
         const now = new Date().getTime();
 
