@@ -1708,7 +1708,6 @@ export default function (view) {
                 capture: true,
                 passive: true
             });
-            document.addEventListener('wheel', onWheel);
             /* eslint-disable-next-line compat/compat */
             dom.addEventListener(window, window.PointerEvent ? 'pointerdown' : 'mousedown', onWindowMouseDown, {
                 capture: true,
@@ -1751,7 +1750,6 @@ export default function (view) {
             capture: true,
             passive: true
         });
-        document.removeEventListener('wheel', onWheel);
         /* eslint-disable-next-line compat/compat */
         dom.removeEventListener(window, window.PointerEvent ? 'pointerdown' : 'mousedown', onWindowMouseDown, {
             capture: true,
@@ -1819,6 +1817,7 @@ export default function (view) {
         destroySubtitleSync();
     });
     let lastPointerDown = 0;
+	
     /* eslint-disable-next-line compat/compat */
     dom.addEventListener(view, window.PointerEvent ? 'pointerdown' : 'click', function (e) {
         if (dom.parentWithClass(e.target, ['videoOsdBottom', 'upNextContainer'])) {
@@ -1861,7 +1860,7 @@ export default function (view) {
     }, {
         passive: true
     });
-
+	dom.addEventListener(view, 'wheel', onWheel);
     dom.addEventListener(view, 'dblclick', (e) => {
         if (e.target !== view) return;
         playbackManager.toggleFullscreen(currentPlayer);
