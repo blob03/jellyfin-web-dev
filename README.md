@@ -1,17 +1,17 @@
 This branch is the Merging of all branches with the most up to date Jellyfin-web client available.<br/>
-Releases ('PatchBundle') are produced from this.
+Releases ('PatchBundle') are produced from this.<br/>
 
 ## Installation
 
 As a prerequisite you need nodejs and npm installed in your system.<br/>
-On Ubuntu systems, this can be achieved using a simple command line like #sudo apt install nodejs.
+On Ubuntu systems, this can be achieved using a simple command line like _#sudo apt install nodejs_.<br/>
 
 Clone this repository<br/>
-#cd into its main directory<br/>
-#npm install<br/>
-#npm run build:production (or development)<br/>
-#sudo mv /usr/share/jellyfin/web /usr/share/jellyfin/web.orig<br/>
-#sudo cp -rf dist /usr/share/jellyfin/web
+_#cd_ into its main directory<br/>
+_#npm install_<br/>
+_#npm run build:production_ (or development)<br/>
+_#sudo mv /usr/share/jellyfin/web /usr/share/jellyfin/web.orig_<br/>
+_#sudo cp -rf dist /usr/share/jellyfin/web_<br/>
 
 To test, connect jellyfin with your browser as usual  (SRV IP address:8096 by default).<br/>
 Flush your browser's cache if necessary.
@@ -57,7 +57,7 @@ Allow TV mode to use the drag handle in list view.
 Add Shuffle and 'Play All' buttons to the series library browser in Shows and Episodes views.
 
 ### FixSubmitDisplaySettingsOnTV
-Prevent corruption of the layout parameters in use and the subsequent break of the web Client after the submission<br/>
+Prevent corruption of the layout parameters in use and the subsequent break of the web Client after the submission
 of the display settings from a TV device.
 
 ### AddToggleablePinnedHeader
@@ -67,4 +67,7 @@ For some brands this may greatly improve navigation.
 ### FixShowPlaybackOsd
 When playing a show, wheel events bring back or retain the OSD. 
 This is for compatibility with the header clock and allows a smoother experience when switching between formats.
+
+### FixBase64EncodingAvatarImage
+When a user change his profile image, send the new image in base64 format.
 
