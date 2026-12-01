@@ -1,10 +1,10 @@
-This branch is the Merging of all branches with the most uptodate Jellyfin-web client available.<br/>
+This branch is the Merging of all branches with the most up to date Jellyfin-web client available.<br/>
 Releases ('PatchBundle') are produced from this.
 
 ## Installation
 
-As a prerequisite you need nodejs and npm to be installed in your system.<br/>
-This can be achieved on Ubuntu systems using a simple command line like #sudo apt install nodejs.
+As a prerequisite you need nodejs and npm installed in your system.<br/>
+On Ubuntu systems, this can be achieved using a simple command line like #sudo apt install nodejs.
 
 Clone this repository<br/>
 #cd into its main directory<br/>
