@@ -64,4 +64,7 @@ of the display settings from a TV device.
 Allow users to pin the header bar down on TV devices.<br/>
 For some brands this may greatly improve navigation.
 
+### FixShowPlaybackOsd
+When playing a show, wheel events bring back or retain the OSD. 
+This is for compatibility with the header clock and allows a smoother experience when switching between formats.
 
