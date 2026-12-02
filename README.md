@@ -25,7 +25,7 @@ Patch was proposed as a PR but was refused in its present form.<br/>
 https://github.com/jellyfin/jellyfin-web/pull/8718
 
 ### AutoLogoutScreenSaver
-Add a screen saver to automatically sign users out to keep their account safe.<br/>
+Introduce a new screensaver that will automatically sign users out and keep their account safe.<br/>
 This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
 https://github.com/jellyfin/jellyfin-web/pull/8807
 
@@ -57,7 +57,7 @@ https://github.com/jellyfin/jellyfin-web/pull/8866
 ### Adjustable Clock
 Allow the clock to be disabled from the display settings in TV mode.<br/>
 The clock can now display the date of the day.<br/>
-Provide several date and time formats that users can select by repeatedly clicking on the clock.
+Provide several date and time formats that users can select by moving the mouse/remote wheel over the clock.
 
 ### FixAddMediaToPlaylistsAndCollections
 Allow Lg TVs and TV mode to access “Add to Collection” and “Add to Playlist” through the contextual menu available in the detail page.<br/>
