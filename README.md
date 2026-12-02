@@ -23,8 +23,8 @@ Flush your browser's cache if necessary.
 Relocate the "Access Schedule" settings into the access tab.
 
 ### AutoLogoutScreenSaver
-Add a screen saver to automatically sign users out to keep their account safe.
-This patch has been proposed in a PR and shall be taken away if merged into the client
+Add a screen saver to automatically sign users out to keep their account safe.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
 https://github.com/jellyfin/jellyfin-web/pull/8807
 
 ### FixLogoScreenSaver
@@ -34,8 +34,8 @@ Fix screensaver 'Logo' incorrectly centered.
 ### FixScreenSaverManager
 Fix mousewheel and middle/right click events not handled by the screensaver manager.<br/>
 Fix keypress events not resetting the screensaver manager internal timer.<br/>
-Fix event propagating to the UI when leaving a screensaver.
-This patch has been proposed in a PR and shall be taken away if merged into the client
+Fix event propagating to the UI when leaving a screensaver.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
 https://github.com/jellyfin/jellyfin-web/pull/8751
 
 ### ImproveDisplayModeTV
@@ -58,8 +58,8 @@ Allow Lg TVs and TV mode to access the management menu of playlists and collecti
 Allow TV mode to use the drag handle in list view.
 
 ### ShuffleAndPlayAllButtonsForSeriesLibs
-Add Shuffle and 'Play All' buttons to the series library browser in Shows and Episodes views.
-This patch has been proposed in a PR and shall be taken away if merged into the client
+Add Shuffle and 'Play All' buttons to the series library browser in Shows and Episodes views.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
 https://github.com/jellyfin/jellyfin-web/pull/8847
 
 ### FixSubmitDisplaySettingsOnTV
@@ -71,11 +71,11 @@ Allow users to pin the header bar down on TV devices.<br/>
 For some brands this may greatly improve navigation.
 
 ### FixShowPlaybackOsd
-When playing a show, wheel events bring back or retain the OSD. 
+When playing a show, wheel events bring back or retain the OSD.<br/>
 This is for compatibility with the header clock and allows a smoother experience when switching between formats.
 
 ### FixBase64EncodingAvatarImage
-When a user change his profile image, send the new image in base64 format.
-This patch was taken from PR #8861
-at https://github.com/jellyfin/jellyfin-web/pull/8861
+When a user change his profile image, send the new image in base64 format.<br/>
+This patch was taken from PR #8861.<br/>
+at https://github.com/jellyfin/jellyfin-web/pull/8861<br/>
 and shall be removed when merged into the client.
