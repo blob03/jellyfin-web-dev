@@ -30,7 +30,7 @@ This patch has been proposed in a PR and shall be taken away if merged into the 
 https://github.com/jellyfin/jellyfin-web/pull/8807
 
 ### FixLogoScreenSaver
-Fix screensaver 'Logo' appearing behind the top toolbar and the footer frames.<br/>
+Fix screensaver 'Logo' appearing behind the header and footer frames and the Video OSD.<br/>
 Fix screensaver 'Logo' incorrectly centered.
 
 ### FixScreenSaverManager
