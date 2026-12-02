@@ -45,7 +45,9 @@ Remove margins of section Libraries which caused the screen to scroll horizontal
 Introduce a new Halloween style theme filled with terror.
 
 ### ImproveQuickConnect
-Place the QuickConnect page content at the center of its frame. This is consistent with how other pages are rendered.
+Place the QuickConnect page content at the center of its frame. This is consistent with how other pages are rendered.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8866
 
 ### Adjustable Clock
 Allow the clock to be disabled from the display settings in TV mode.<br/>
@@ -64,7 +66,10 @@ https://github.com/jellyfin/jellyfin-web/pull/8847
 
 ### FixSubmitDisplaySettingsOnTV
 Prevent corruption of the layout parameters in use and the subsequent break of the web Client after the submission
-of the display settings from a TV device.
+of the display settings from a TV device.<br/>
+This issue has been reported on<br/>
+https://github.com/jellyfin/jellyfin-web/issues/8868<br/>
+No PR has been made so far.
 
 ### AddToggleablePinnedHeader
 Allow users to pin the header bar down on TV devices.<br/>
@@ -76,6 +81,6 @@ This is for compatibility with the header clock and allows a smoother experience
 
 ### FixBase64EncodingAvatarImage
 When a user change his profile image, send the new image in base64 format.<br/>
-This patch was taken from PR #8861.<br/>
-at https://github.com/jellyfin/jellyfin-web/pull/8861<br/>
-and shall be removed when merged into the client.
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+at https://github.com/jellyfin/jellyfin-web/pull/8861
+
