@@ -20,7 +20,9 @@ Flush your browser's cache if necessary.
 ## Patch Bundle details
 
 ### RelocateAccessSchedule
-Relocate the "Access Schedule" settings into the access tab.
+Relocate the "Access Schedule" settings into the tab 'Access'.<br/>
+Patch was proposed as a PR but was refused in its present form.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8718
 
 ### AutoLogoutScreenSaver
 Add a screen saver to automatically sign users out to keep their account safe.<br/>
