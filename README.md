@@ -20,10 +20,14 @@ Flush your browser's cache if necessary.
 ## Patch Bundle details
 
 ### RelocateAccessSchedule
-Relocate the "Access Schedule" settings into the access tab.
+Relocate the "Access Schedule" settings into the tab 'Access'.<br/>
+Patch was proposed as a PR but was refused in its present form.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8718
 
 ### AutoLogoutScreenSaver
-Add a screen saver to automatically sign users out to keep their account safe.
+Add a screen saver to automatically sign users out to keep their account safe.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8807
 
 ### FixLogoScreenSaver
 Fix screensaver 'Logo' appearing behind the top toolbar and the footer frames.<br/>
@@ -32,7 +36,9 @@ Fix screensaver 'Logo' incorrectly centered.
 ### FixScreenSaverManager
 Fix mousewheel and middle/right click events not handled by the screensaver manager.<br/>
 Fix keypress events not resetting the screensaver manager internal timer.<br/>
-Fix event propagating to the UI when leaving a screensaver.
+Fix event propagating to the UI when leaving a screensaver.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8751
 
 ### ImproveDisplayModeTV
 Remove margins of section Libraries which caused the screen to scroll horizontally when navigating using arrow keys.
@@ -41,7 +47,9 @@ Remove margins of section Libraries which caused the screen to scroll horizontal
 Introduce a new Halloween style theme filled with terror.
 
 ### ImproveQuickConnect
-Place the QuickConnect page content at the center of its frame. This is consistent with how other pages are rendered.
+Place the QuickConnect page content at the center of its frame. This is consistent with how other pages are rendered.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8866
 
 ### Adjustable Clock
 Allow the clock to be disabled from the display settings in TV mode.<br/>
@@ -54,20 +62,27 @@ Allow Lg TVs and TV mode to access the management menu of playlists and collecti
 Allow TV mode to use the drag handle in list view.
 
 ### ShuffleAndPlayAllButtonsForSeriesLibs
-Add Shuffle and 'Play All' buttons to the series library browser in Shows and Episodes views.
+Add Shuffle and 'Play All' buttons to the series library browser in Shows and Episodes views.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8847
 
 ### FixSubmitDisplaySettingsOnTV
 Prevent corruption of the layout parameters in use and the subsequent break of the web Client after the submission
-of the display settings from a TV device.
+of the display settings from a TV device.<br/>
+This issue has been reported on<br/>
+https://github.com/jellyfin/jellyfin-web/issues/8868<br/>
+No PR has been made so far.
 
 ### AddToggleablePinnedHeader
 Allow users to pin the header bar down on TV devices.<br/>
 For some brands this may greatly improve navigation.
 
 ### FixShowPlaybackOsd
-When playing a show, wheel events bring back or retain the OSD. 
+When playing a show, wheel events bring back or retain the OSD.<br/>
 This is for compatibility with the header clock and allows a smoother experience when switching between formats.
 
 ### FixBase64EncodingAvatarImage
-When a user change his profile image, send the new image in base64 format.
+When a user change his profile image, send the new image in base64 format.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+at https://github.com/jellyfin/jellyfin-web/pull/8861
 
