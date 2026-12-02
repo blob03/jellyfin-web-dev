@@ -31,7 +31,10 @@ https://github.com/jellyfin/jellyfin-web/pull/8807
 
 ### FixLogoScreenSaver
 Fix screensaver 'Logo' appearing behind the header and footer frames and the Video OSD.<br/>
-Fix screensaver 'Logo' incorrectly centered.
+Fix screensaver 'Logo' incorrectly centered.<br/>
+Convert Logo and Backdrop screensavers to Typescript.<br/>
+This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
+https://github.com/jellyfin/jellyfin-web/pull/8790/
 
 ### FixScreenSaverManager
 Fix mousewheel and middle/right click events not handled by the screensaver manager.<br/>
