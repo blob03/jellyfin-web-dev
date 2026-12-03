@@ -1036,6 +1036,7 @@ loadNavDrawer();
 
 const LibraryMenu = {
     getTopParentId,
+    updateClock,
     onHardwareMenuButtonClick: function () {
         toggleMainDrawer();
     },
