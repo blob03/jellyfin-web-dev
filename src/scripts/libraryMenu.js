@@ -1032,14 +1032,14 @@ loadNavDrawer();
 
 const LibraryMenu = {
     getTopParentId,
+    updateClock,
     onHardwareMenuButtonClick: function () {
         toggleMainDrawer();
     },
     setTabs,
     setDefaultTitle,
     setTitle,
-    setTransparentMenu,
-    updateClock
+    setTransparentMenu
 };
 
 window.LibraryMenu = LibraryMenu;
