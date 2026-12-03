@@ -860,7 +860,8 @@ const LibraryMenu = {
     setTabs,
     setDefaultTitle,
     setTitle,
-    setTransparentMenu
+    setTransparentMenu,
+    updateHeaderUserButton
 };
 
 window.LibraryMenu = LibraryMenu;
