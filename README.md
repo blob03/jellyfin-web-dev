@@ -57,7 +57,7 @@ https://github.com/jellyfin/jellyfin-web/pull/8866
 ### Adjustable Clock
 Allow the clock to be disabled from the display settings in TV mode.<br/>
 The clock can now display the date of the day.<br/>
-Provide several date and time formats that users can select by moving the mouse/remote wheel over the clock.
+Provide several date and time formats that users can select by running the mouse/remote wheel over the clock.
 
 ### FixAddMediaToPlaylistsAndCollections
 Allow Lg TVs and TV mode to access “Add to Collection” and “Add to Playlist” through the contextual menu available in the detail page.<br/>
