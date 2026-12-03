@@ -1043,7 +1043,7 @@ const LibraryMenu = {
     setDefaultTitle,
     setTitle,
     setTransparentMenu,
-    updateClock
+    updateHeaderUserButton
 };
 
 window.LibraryMenu = LibraryMenu;
