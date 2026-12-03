@@ -17,7 +17,7 @@ import loading from '../loading/loading';
 import skinManager from '../../scripts/themeManager';
 import Events from '../../utils/events.ts';
 import toast from '../toast/toast';
-
+import LibraryMenu from '../../scripts/libraryMenu';
 import template from './displaySettings.template.html';
 
 import '../../elements/emby-select/emby-select';
@@ -111,6 +111,18 @@ function loadForm(context, user, userSettings) {
     } else {
         context.querySelector('.fldDateTimeLocale').classList.add('hide');
     }
+	
+	if (layoutManager.tv) {
+		context.querySelector('.chkClockContainer').classList.remove('hide');
+	} else {
+		context.querySelector('.chkClockContainer').classList.add('hide');
+	}
+
+    if (layoutManager.tv) {
+        context.querySelector('.chkPinnedHeaderContainer').classList.remove('hide');
+    } else {
+        context.querySelector('.chkPinnedHeaderContainer').classList.add('hide');
+    }
 
     fillThemes(context.querySelector('#selectTheme'), userSettings.theme());
     fillThemes(context.querySelector('#selectDashboardTheme'), userSettings.dashboardTheme());
@@ -128,8 +140,9 @@ function loadForm(context, user, userSettings) {
     context.querySelector('#chkFadein').checked = userSettings.enableFastFadein();
     context.querySelector('#chkBlurhash').checked = userSettings.enableBlurhash();
     context.querySelector('#chkBackdrops').checked = userSettings.enableBackdrops();
+	context.querySelector('#chkClock').checked = userSettings.enableClock();
     context.querySelector('#chkDetailsBanner').checked = userSettings.detailsBanner();
-
+    context.querySelector('#chkPinnedHeader').checked = userSettings.enablePinnedHeader();
     context.querySelector('#chkDisableCustomCss').checked = userSettings.disableCustomCss();
     context.querySelector('#txtLocalCustomCss').value = userSettings.customCss();
 
@@ -176,8 +189,18 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     userSettingsInstance.enableFastFadein(context.querySelector('#chkFadein').checked);
     userSettingsInstance.enableBlurhash(context.querySelector('#chkBlurhash').checked);
     userSettingsInstance.enableBackdrops(context.querySelector('#chkBackdrops').checked);
+	
+	const isClockEnabled = context.querySelector('#chkClock').checked;
+	userSettingsInstance.enableClock(isClockEnabled);
+	LibraryMenu.updateClock();
+	
     userSettingsInstance.detailsBanner(context.querySelector('#chkDetailsBanner').checked);
-
+    const isPinned = context.querySelector('#chkPinnedHeader').checked;
+    if (userSettingsInstance.enablePinnedHeader() !== isPinned) {
+        userSettingsInstance.enablePinnedHeader(isPinned);
+        const skinHeader = document.querySelector('.skinHeader');
+        skinHeader.classList.toggle('pinned', isPinned);
+    }
     userSettingsInstance.disableCustomCss(context.querySelector('#chkDisableCustomCss').checked);
     userSettingsInstance.customCss(context.querySelector('#txtLocalCustomCss').value);
 
@@ -249,7 +272,7 @@ class DisplaySettings {
         const apiClient = ServerConnections.getApiClient(self.options.serverId);
         const userSettings = self.options.userSettings;
 
-        const user = await queryClient.fetchQuery(getUserQuery(api, { userId }));
+        const user = await queryClient.query(getUserQuery(api, { userId }));
         await userSettings.setUserInfo(userId, apiClient);
 
         self.dataLoaded = true;
