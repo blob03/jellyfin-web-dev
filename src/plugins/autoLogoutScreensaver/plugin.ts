@@ -1,6 +1,7 @@
 import Dashboard from '@/utils/dashboard';
 import globalize from '@/lib/globalize';
 import { ScreensaverPlugin } from '@/types/plugin';
+import ScreenSaverManager from '@/scripts/screensavermanager';
 import type { Nullable } from '@/types/nullable';
 
 function fadeOut(elem: Element, iterations: number) {
@@ -9,14 +10,12 @@ function fadeOut(elem: Element, iterations: number) {
         { opacity: '0', offset: 1 }];
     const timing = { duration: 1000, iterations: iterations };
     if (elem?.animate) return elem.animate(keyframes, timing);
-    else return;
 }
 
 class AutoLogoutScreensaver extends ScreensaverPlugin {
     name = 'AutoLogoutScreensaver';
     version = '1.0';
     id = 'autologoutscreensaver';
-    description = '';
     supportsAnonymous = false;
     hideOnClick = true;
     hideOnMouse = true;
@@ -33,32 +32,39 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
     }
 
     private countdown() {
-        const msgCounter = document.getElementById('autoLogoutCounter');
-        if (msgCounter) msgCounter.innerHTML = '' + this.counter;
+        try {
+            const msgCounter = document.getElementById('autoLogoutCounter');
+            if (msgCounter) msgCounter.innerHTML = '' + this.counter;
 
-        if (!this.counter) {
-            this.stopInterval();
-            const elem = document.querySelector('.autoLogoutScreenSaver') as HTMLElement;
-            if (elem) fadeOut(elem as Element, 1);
+            if (!this.counter) {
+                this.stopInterval();
+                const elem = document.querySelector('.autoLogoutScreenSaver') as HTMLElement;
+                if (elem) fadeOut(elem as Element, 1);
+                Dashboard.logout();
+                if (elem) {
+                    setTimeout(() => {
+                        // call the manager hide method to emulate a normal event based exit.
+                        ScreenSaverManager.hide();
+                    }, 1000);
+                }
+            } else {
+                fadeOut(msgCounter as Element, 1);
+                this.counter --;
+            }
+        } catch {
             Dashboard.logout();
-
-            setTimeout(() => {
-                if (elem) elem.remove();
-                document.body.classList.remove('screensaver-noScroll');
-            }, 1000);
-        } else {
-            fadeOut(msgCounter as Element, 1);
-            this.counter --;
-        }
+            ScreenSaverManager.hide();
+        };
     }
 
-    show() {
-        // Stop any instance that could be running.
-        this.stopInterval();
+    async show() {
+        try {
+            // Stop any instance that could be running.
+            this.stopInterval();
 
-        this.counter = 3;
+            this.counter = 3;
 
-        void import('./style.scss').then(() => {
+            await import('./style.scss');
             let elem = document.querySelector('.autoLogoutScreenSaver') as HTMLElement;
             if (!elem) {
                 elem = document.createElement('div');
@@ -68,23 +74,23 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
 
             const elem2 = document.createElement('div');
             elem2.classList.add('autoLogoutText');
-            elem.appendChild(elem2);
             elem2.innerHTML = '<span id="autoLogoutMesg" class="autoLogoutMesg"></span>';
             elem2.innerHTML += '<br><span id="autoLogoutCounter" class="autoLogoutCounter"></span>';
+            elem.appendChild(elem2);
 
             const _msg_ = document.getElementById('autoLogoutMesg');
             if (_msg_) _msg_.innerHTML = globalize.translate('SigningOut');
 
             this.countdown();
             this.interval = setInterval(this.countdown.bind(this), 1000);
-        }).catch(() => {
+        } catch {
             Dashboard.logout();
-        });
+            ScreenSaverManager.hide();
+        };
     }
 
     hide() {
         this.stopInterval();
-
         const elem = document.querySelector('.autoLogoutScreenSaver');
         if (elem) {
             return new Promise<void>((resolve) => {
