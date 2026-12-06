@@ -89,3 +89,6 @@ When a user change his profile image, send the new image in base64 format.<br/>
 This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
 at https://github.com/jellyfin/jellyfin-web/pull/8861
 
+### FixLogout
+Signing out from the user preferences always lead to the login page regardless of the multiserver feature.
+
