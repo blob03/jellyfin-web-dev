@@ -8,14 +8,13 @@ function fadeOut(elem: Element, iterations: number) {
     const keyframes = [
         { opacity: '1', offset: 0 },
         { opacity: '0', offset: 1 }];
-    const timing = { duration: 1000, iterations: iterations };
+    const timing = { duration: 1000, iterations };
     if (elem?.animate) return elem.animate(keyframes, timing);
 }
 
-class AutoLogoutScreensaver extends ScreensaverPlugin {
-    name = 'AutoLogoutScreensaver';
-    version = '1.0';
-    id = 'autologoutscreensaver';
+class AutoSignoutScreensaver extends ScreensaverPlugin {
+    name = 'AutoSignOutScreensaver';
+    id = 'autosignoutscreensaver';
     supportsAnonymous = false;
     hideOnClick = true;
     hideOnMouse = true;
@@ -31,14 +30,14 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
         }
     }
 
-    private countdown() {
+    private countdown(inst: AutoSignoutScreensaver) {
         try {
-            const msgCounter = document.getElementById('autoLogoutCounter');
-            if (msgCounter) msgCounter.innerHTML = '' + this.counter;
+            const msgCounter = document.getElementById('autoSignoutCounter');
+            if (msgCounter) msgCounter.innerHTML = `${inst.counter}`;
 
-            if (!this.counter) {
-                this.stopInterval();
-                const elem = document.querySelector('.autoLogoutScreenSaver') as HTMLElement;
+            if (!inst.counter) {
+                inst.stopInterval();
+                const elem = document.querySelector('.autoSignoutScreensaver') as HTMLElement;
                 if (elem) fadeOut(elem as Element, 1);
                 Dashboard.logout();
                 if (elem) {
@@ -49,7 +48,7 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
                 }
             } else {
                 fadeOut(msgCounter as Element, 1);
-                this.counter --;
+                inst.counter --;
             }
         } catch {
             Dashboard.logout();
@@ -65,24 +64,24 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
             this.counter = 3;
 
             await import('./style.scss');
-            let elem = document.querySelector('.autoLogoutScreenSaver') as HTMLElement;
-            if (!elem) {
-                elem = document.createElement('div');
-                elem.classList.add('autoLogoutScreenSaver');
-                document.body.appendChild(elem);
+            let e = document.querySelector('.autoSignoutScreensaver') as HTMLElement;
+            if (!e) {
+                e = document.createElement('div');
+                e.classList.add('autoSignoutScreensaver');
+                document.body.appendChild(e);
             }
 
-            const elem2 = document.createElement('div');
-            elem2.classList.add('autoLogoutText');
-            elem2.innerHTML = '<span id="autoLogoutMesg" class="autoLogoutMesg"></span>';
-            elem2.innerHTML += '<br><span id="autoLogoutCounter" class="autoLogoutCounter"></span>';
-            elem.appendChild(elem2);
+            const e2 = document.createElement('div');
+            if (e2) e2.innerHTML = '<span id="autoSignoutMesg" class="autoSignoutMesg"></span>';
+            e.appendChild(e2);
+            const e3 = '<span id="autoSignoutCounter" class="autoSignoutCounter"></span>';
+            const e4 = document.getElementById('autoSignoutMesg');
+            if (e4) e4.innerHTML = globalize.translate('SigningOut', e3);
 
-            const _msg_ = document.getElementById('autoLogoutMesg');
-            if (_msg_) _msg_.innerHTML = globalize.translate('SigningOut');
-
-            this.countdown();
-            this.interval = setInterval(this.countdown.bind(this), 1000);
+            this.countdown(this);
+            this.interval = setInterval(() => { 
+                this.countdown(this); 
+            }, 1000);
         } catch {
             Dashboard.logout();
             ScreenSaverManager.hide();
@@ -91,15 +90,10 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
 
     hide() {
         this.stopInterval();
-        const elem = document.querySelector('.autoLogoutScreenSaver');
-        if (elem) {
-            return new Promise<void>((resolve) => {
-                elem.remove();
-                resolve();
-            });
-        }
+        const elem = document.querySelector('.autoSignoutScreensaver');
+        if (elem) elem.remove();
         return Promise.resolve();
     }
 }
 
-export default AutoLogoutScreensaver;
+export default AutoSignoutScreensaver;

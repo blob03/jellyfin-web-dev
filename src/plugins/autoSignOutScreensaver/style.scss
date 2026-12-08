@@ -1,11 +1,13 @@
-.autoLogoutScreenSaver {
+.autoSignoutScreensaver {
     display: flex;
     flex-direction: column;
     text-align: center;
     align-items: center;
     justify-content: center;
-    background: var(--jf-palette-background-default);
-    color: var(--jf-palette-text-primary);
+	background: black;
+    background: var(--jf-palette-background-default, black);
+	color: white;
+    color: var(--jf-palette-text-primary, white);
     z-index: 999999;
     position: fixed;
     top: 0;
@@ -14,12 +16,13 @@
     height: 100%;
     opacity: 0.88;
     font-weight: bold;
+	white-space: pre-wrap;
 }
 
-.autoLogoutMesg {
+.autoSignoutMesg {
     font-size: 1.6rem;
 }
 
-.autoLogoutCounter {
+.autoSignoutCounter {
     font-size: 3rem;
 }
