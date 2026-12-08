@@ -90,7 +90,7 @@ This patch has been proposed in a PR and shall be taken away if merged into the 
 at https://github.com/jellyfin/jellyfin-web/pull/8861
 
 ### FixLogout
-Signing out from the user preferences should always lead to the login page regardless of the multiserver feature.<br/>
+Signing out from a session should always lead to the login page regardless of the multiserver feature.<br/>
 This issue has been reported in<br/>
 https://github.com/jellyfin/jellyfin-web/issues/8917<br/>
 No PR has been made so far.
