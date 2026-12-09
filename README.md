@@ -84,10 +84,9 @@ For some brands this may greatly improve navigation.
 When playing a show, wheel events bring back or retain the OSD.<br/>
 This is for compatibility with the header clock and allows a smoother experience when switching between formats.
 
-### FixBase64EncodingAvatarImage
-When a user change his profile image, send the new image in base64 format.<br/>
-This patch has been proposed in a PR and shall be taken away if merged into the client.<br/>
-at https://github.com/jellyfin/jellyfin-web/pull/8861
+### UpdateUserAvatarInHeader
+When a user change his profile image, refresh the avatar in the header to reflect this change.<br/>
+This issue has not been reported yet.
 
 ### FixLogout
 Signing out from a session should always lead to the login page regardless of the multiserver feature.<br/>
