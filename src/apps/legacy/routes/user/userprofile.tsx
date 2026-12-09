@@ -56,7 +56,7 @@ const UserProfile: FunctionComponent = () => {
         if (userHeaderImage) userHeaderImage.src = imageUrl;
         // and the others.
         void libraryMenu.then(menu => menu.updateHeaderUserButton(imageUrl));
-        
+
         if (!user.Policy) {
             throw new Error('Unexpected null user.Policy');
         }
