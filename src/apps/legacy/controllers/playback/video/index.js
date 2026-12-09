@@ -13,6 +13,7 @@ import inputManager from 'scripts/inputManager';
 import mouseManager from 'scripts/mouseManager';
 import datetime from 'scripts/datetime';
 import itemHelper from 'components/itemHelper';
+import toast from 'components/toast/toast';
 import mediaInfo from 'components/mediainfo/mediainfo';
 import focusManager from 'components/focusManager';
 import Events from 'utils/events';
@@ -383,7 +384,7 @@ export default function (view) {
             stopOsdHideTimer();
         }
     }
-
+	
     function onPointerMove(e) {
         if ((e.pointerType || (layoutManager.mobile ? 'touch' : 'mouse')) === 'mouse') {
             const eventX = e.screenX || e.clientX || 0;
@@ -1231,6 +1232,8 @@ export default function (view) {
     let clickedElement;
 
     function onClickCapture(e) {
+        if (e.defaultPrevented) return;
+
         // Firefox/Edge emits `click` even if `preventDefault` was used on `keydown`
         // Ignore 'click' if another element was originally clicked
         if (!e.target.contains(clickedElement)) {
@@ -1241,6 +1244,7 @@ export default function (view) {
     }
 
     function onKeyDown(e) {
+        if (e.defaultPrevented) return;
         clickedElement = e.target;
 
         const isKeyModified = e.ctrlKey || e.altKey || e.metaKey;
@@ -1453,6 +1457,7 @@ export default function (view) {
     }
 
     function onWheel(e) {
+        if (e.defaultPrevented) return;
         if (getOpenedDialog()) return;
         if (e.deltaY < 0) {
             playbackManager.volumeUp(currentPlayer);
@@ -1460,6 +1465,7 @@ export default function (view) {
         if (e.deltaY > 0) {
             playbackManager.volumeDown(currentPlayer);
         }
+		showOsd();
     }
 
     function onWindowMouseDown(e) {
@@ -1708,7 +1714,6 @@ export default function (view) {
                 capture: true,
                 passive: true
             });
-            document.addEventListener('wheel', onWheel);
             /* eslint-disable-next-line compat/compat */
             dom.addEventListener(window, window.PointerEvent ? 'pointerdown' : 'mousedown', onWindowMouseDown, {
                 capture: true,
@@ -1751,7 +1756,6 @@ export default function (view) {
             capture: true,
             passive: true
         });
-        document.removeEventListener('wheel', onWheel);
         /* eslint-disable-next-line compat/compat */
         dom.removeEventListener(window, window.PointerEvent ? 'pointerdown' : 'mousedown', onWindowMouseDown, {
             capture: true,
@@ -1819,13 +1823,14 @@ export default function (view) {
         destroySubtitleSync();
     });
     let lastPointerDown = 0;
+	
     /* eslint-disable-next-line compat/compat */
     dom.addEventListener(view, window.PointerEvent ? 'pointerdown' : 'click', function (e) {
         if (dom.parentWithClass(e.target, ['videoOsdBottom', 'upNextContainer'])) {
             showOsd();
             return;
         }
-
+ 
         const pointerType = e.pointerType || (layoutManager.mobile ? 'touch' : 'mouse');
         const now = new Date().getTime();
 
@@ -1861,7 +1866,10 @@ export default function (view) {
     }, {
         passive: true
     });
-
+    dom.addEventListener(view, 'wheel', onWheel, {
+        capture: true,
+        passive: true
+    });
     dom.addEventListener(view, 'dblclick', (e) => {
         if (e.target !== view) return;
         playbackManager.toggleFullscreen(currentPlayer);

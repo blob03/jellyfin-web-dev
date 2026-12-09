@@ -108,11 +108,7 @@ export function logout() {
         // Reset cached views
         viewContainer.reset();
 
-        if (appHost.supports(AppFeature.MultiServer)) {
-            selectServer();
-        } else {
-            navigate('login');
-        }
+        navigate('login');
     });
 }
 
