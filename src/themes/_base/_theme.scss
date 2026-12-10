@@ -107,6 +107,10 @@ html {
     }
 }
 
+.skinHeader.pinned.semiTransparent {
+    background-color: var(--jf-palette-AppBar-transparentBg, $appBar-transparentBg);
+}
+
 .pageTitleWithDefaultLogo {
     background-image:
         if(
