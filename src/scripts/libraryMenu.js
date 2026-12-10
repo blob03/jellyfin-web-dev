@@ -185,10 +185,8 @@ function updateUserInHeader(user) {
         }
     }
 
-    if (layoutManager.tv) {
-	    const isPinned = enablePinnedHeader();
-        skinHeader.classList.toggle('pinned', isPinned);
-    }
+    const isPinned = enablePinnedHeader();
+    skinHeader.classList.toggle('pinned', isPinned);
 
     requiresUserRefresh = false;
 }
