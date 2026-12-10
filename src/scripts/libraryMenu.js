@@ -134,6 +134,9 @@ function updateUserInHeader(user) {
 
     let hasImage;
 
+    const isPinned = enablePinnedHeader();
+    skinHeader.classList.toggle('pinned', isPinned);
+    
     if (user?.name) {
         if (user.imageUrl) {
             const url = user.imageUrl;
@@ -184,9 +187,6 @@ function updateUserInHeader(user) {
             headerSearchButton.classList.add('hide');
         }
     }
-
-    const isPinned = enablePinnedHeader();
-    skinHeader.classList.toggle('pinned', isPinned);
 
     requiresUserRefresh = false;
 }
