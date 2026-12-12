@@ -1,0 +1,10 @@
+{
+	"name": "Jellyfin-web",
+	"version": "13 PB-1.1",
+	"contact": "maxla2323@protonmail.com",
+	"description": "AppDescription",
+	"repository": "https://github.com/blob03/myJelly",
+	"releaseNotes": {
+		"13 PB-1.1": "Jellyfin-web v13 PatchBundle 1.1."
+	}
+}
