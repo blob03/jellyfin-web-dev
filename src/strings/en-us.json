@@ -1,4 +1,5 @@
 {
+    "About": "About...",
     "Absolute": "Absolute",
     "AccessRestrictedTryAgainLater": "Access is currently restricted. Please try again later.",
     "Actor": "Actor",
@@ -751,6 +752,7 @@
     "LabelChapterImageResolution": "Resolution",
     "LabelChapterImageResolutionHelp": "The resolution of the extracted chapter images. Changing this will have no effect on existing dummy chapters.",
     "LabelDynamicExternalId": "{0} Id",
+    "LabelEmail": "Email address",
     "LabelEnableAudioVbr": "Enable VBR audio encoding",
     "LabelEnableAudioVbrHelp": "Variable bitrate offers better quality to average bitrate ratio, but in some rare cases may cause buffering and compatibility issues.",
 	"LabelEnableClock": "Display a clock on the top bar. Time and date formats can be adjusted by clicking on it.",
