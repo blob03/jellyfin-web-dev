@@ -650,6 +650,7 @@
     "LabelSelectAudioNormalization": "Audio Normalization",
     "LabelSelectPreferredTranscodeVideoAudioCodec": "Preferred transcode audio codec in video playback",
     "LabelAppHost": "Host",
+    "LabelAppRepositoryName": "Repository name",
     "LabelAppVersion": "Installed version",
     "LabelAudioSampleRate": "Audio sample rate",
     "LabelAuthProvider": "Authentication Provider",
