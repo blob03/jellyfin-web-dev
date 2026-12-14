@@ -204,8 +204,8 @@ class AboutTab {
     }
 	
 	cmp(x, y) {
-		const remote = x.split('/[.-]/');
-		const local = y.split('/[.-]/');
+		const remote = x.split(/[.-]+/);
+		const local = y.split(/[.-]+/);
 		let z = 0;
 		while (local[z] !== undefined || remote[z] != undefined) {
 			if ((parseInt(remote[z], 10) || 0) > (parseInt(local[z], 10) || 0))
