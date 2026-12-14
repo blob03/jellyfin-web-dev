@@ -1,10 +1,11 @@
 {
-	"name": "Jellyfin-web",
+	"name": "JellyCake",
 	"version": "13 PB-1.1",
 	"contact": "maxla2323@protonmail.com",
 	"description": "AppDescription",
 	"repository": "https://github.com/blob03/jellyfin-web-dev",
 	"releaseNotes": {
+		"13 PB-1.2": "Jellyfin-web v13 PatchBundle 1.2.\nAdd tab 'About' providing version history and contact info."
 		"13 PB-1.1": "Jellyfin-web v13 PatchBundle 1.1."
 	}
 }
