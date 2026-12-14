@@ -221,7 +221,7 @@ class AboutTab {
 		const url_proto_SSL = 'https://';
 		const url_base = 'blob03.github.io/jellyfin-web-dev/src/version.json';
 		const url_cacheBuster = '?_=' + Date.now().toString();
-		const url_cacheBuster = '';
+		//const url_cacheBuster = '';
 		req.url = url_proto_SSL + url_base + url_cacheBuster; 
 		if (!this.au || !this.vers)
 			return;
