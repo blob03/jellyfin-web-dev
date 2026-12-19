@@ -100,3 +100,6 @@ Add tab 'About' to provide the client release number and notes as well as contac
 
 ### BetterFavorites
 Raise the limit of listed items from 20 to 40.
+
+### PersistentSettings
+Save user settings such as 'theme' into the server and allow them to persist through browser restarts.
