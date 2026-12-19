@@ -99,4 +99,4 @@ Replace main tabs labels with icons.<br/>
 Add tab 'About' to provide the client release number and notes as well as contact info.
 
 ### BetterFavorites
-Raise the limit of listed items from 20 to 200.
+Raise the limit of listed items from 20 to 40.
