@@ -447,7 +447,7 @@
     "LabelDropShadow": "Ombre portée",
     "LabelDropSubtitleHere": "Faire glisser le fichier de sous-titres ici, ou cliquer pour parcourir les fichiers.",
     "LabelDynamicExternalId": "ID {0}",
-    "LabelEnableClock": "Afficher l'horloge dans la bande supérieure de l'écran. Différents formats de date et d'heure sont sélectionnables via la molette de la souris.",
+    "LabelEnableClock": "Afficher l'horloge dans la bande supérieure de l'écran. Différents formats de date et d'heure sont sélectionnables via la molette de souris.",
     "LabelEnableHardwareDecodingFor": "Activer le décodage matériel pour",
     "LabelEnablePinnedHeader": "Cette option facilite la navigation sur certains modèles de TVs.",
     "LabelEnableRealtimeMonitor": "Activer la surveillance en temps réel",
