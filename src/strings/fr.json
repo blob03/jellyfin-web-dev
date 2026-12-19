@@ -439,7 +439,6 @@
     "LabelDropShadow": "Ombre portée",
     "LabelDropSubtitleHere": "Faire glisser le fichier de sous-titres ici, ou cliquer pour parcourir les fichiers.",
     "LabelDynamicExternalId": "ID {0}",
-    "LabelEnableClock": "Afficher l'horloge de la barre supérieure. Le format de la date et de l'heure peut être modifié en cliquant dessus.",
     "LabelEnableHardwareDecodingFor": "Activer le décodage matériel pour",
     "LabelEnableRealtimeMonitor": "Activer la surveillance en temps réel",
     "LabelEnableRealtimeMonitorHelp": "Les modifications des fichiers seront traitées immédiatement sur les systèmes de fichiers qui le permettent.",
