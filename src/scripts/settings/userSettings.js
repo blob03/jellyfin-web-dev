@@ -494,10 +494,23 @@ export class UserSettings {
      */
     theme(val) {
         if (val !== undefined) {
-            return this.set('appTheme', val, false);
+            return this.set('appTheme', val);
         }
 
-        return this.get('appTheme', false);
+        return this.get('appTheme');
+    }
+
+    /**
+     * Get or set 'pinned Header' state.
+     * @param {boolean|undefined} val - mode ref to enable 'pinned Header' or undefined.
+     * @return {boolean} 'pinned Header' state.
+     */
+    enablePinnedHeader(val) {
+        if (val !== undefined) {
+            return this.set('pinnedHeader', val.toString());
+        }
+
+        return toBoolean(this.get('pinnedHeader'), false);
     }
 
     /**
