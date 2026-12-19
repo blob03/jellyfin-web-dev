@@ -78,7 +78,7 @@ No PR has been made so far.
 
 ### AddToggleablePinnedHeader
 Allow users to pin the header bar down on TV devices.<br/>
-For some brands this may greatly improve navigation.
+For some brands, such as LG, this greatly improves navigation.
 
 ### FixShowPlaybackOsd
 When playing a show, wheel events bring back or retain the OSD.<br/>
