@@ -78,7 +78,7 @@ No PR has been made so far.
 
 ### AddToggleablePinnedHeader
 Allow users to pin the header bar down on TV devices.<br/>
-For some brands this may greatly improve navigation.
+For some brands, such as LG, this greatly improves navigation.
 
 ### FixShowPlaybackOsd
 When playing a show, wheel events bring back or retain the OSD.<br/>
@@ -99,7 +99,8 @@ Replace main tabs labels with icons.<br/>
 Add tab 'About' to provide the client release number and notes as well as contact info.
 
 ### BetterFavorites
-Raise the limit of listed items from 20 to 40.
+In the tab 'favorites', raise the limit of listed items from 20 to 40.<br/>
+Add a tab 'favorites' to the series library browser.
 
 ### PersistentSettings
 Save user settings such as 'theme' into the server and allow them to persist through browser restarts.
