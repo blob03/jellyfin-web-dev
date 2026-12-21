@@ -99,7 +99,7 @@ Replace main tabs labels with icons.<br/>
 Add tab 'About' to provide the client release number and notes as well as contact info.
 
 ### BetterFavorites
-In the tab 'favorites', raise the limit of listed items from 20 to 40.<br/>
+In main tab 'favorites', raise the limit of listed items from 20 to 40.<br/>
 Add a tab 'favorites' to the series library browser.
 
 ### PersistentSettings
