@@ -100,7 +100,7 @@ Add tab 'About' to provide the client release number and notes as well as contac
 
 ### BetterFavorites
 In main tab 'favorites', raise the limit of listed items from 20 to 40.<br/>
-Add a tab 'favorites' to the series library browser.
+For legacy layouts, add a tab 'favorites' to the series library browser as it is for movies.
 
 ### PersistentSettings
 Save user settings such as 'theme' into the server and allow them to persist through browser restarts.
