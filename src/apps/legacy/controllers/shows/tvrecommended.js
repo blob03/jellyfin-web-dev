@@ -27,6 +27,8 @@ function getTabs() {
         name: globalize.translate('Shows')
     }, {
         name: globalize.translate('Suggestions')
+	}, {
+        name: globalize.translate('Favorites')
     }, {
         name: globalize.translate('TabUpcoming')
     }, {
@@ -43,18 +45,21 @@ function getDefaultTabIndex(folderId) {
         case LibraryTab.Suggestions:
             return 1;
 
-        case LibraryTab.Upcoming:
+		case LibraryTab.Favorites:
             return 2;
-
-        case LibraryTab.Genres:
+			
+        case LibraryTab.Upcoming:
             return 3;
 
-        case LibraryTab.Studios:
+        case LibraryTab.Genres:
             return 4;
 
-        case LibraryTab.Episodes:
+        case LibraryTab.Studios:
             return 5;
 
+        case LibraryTab.Episodes:
+            return 6;
+			
         default:
             return 0;
     }
@@ -251,20 +256,24 @@ export default function (view, params) {
             case 1:
                 depends = 'tvrecommended';
                 break;
-
-            case 2:
+			
+			case 2:
+                depends = 'tvfavorites';
+                break;
+				
+            case 3:
                 depends = 'tvupcoming';
                 break;
 
-            case 3:
+            case 4:
                 depends = 'tvgenres';
                 break;
 
-            case 4:
+            case 5:
                 depends = 'tvstudios';
                 break;
 
-            case 5:
+            case 6:
                 depends = 'episodes';
                 break;
         }
