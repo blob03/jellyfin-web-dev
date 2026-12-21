@@ -66,7 +66,7 @@ export default function (view, params, tabContent) {
     }
 
     function getSavedQueryKey() {
-        return `${params.topParentId}-series`;
+        return `${params.topParentId}-seriesFavorites`;
     }
 
     const onViewStyleChange = () => {
