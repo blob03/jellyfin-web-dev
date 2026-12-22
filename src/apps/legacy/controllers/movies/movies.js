@@ -320,6 +320,9 @@ export default function (view, params, tabContent, options) {
             });
             Events.on(filterDialog, 'filterchange', () => {
                 query.StartIndex = 0;
+				if (options.mode === 'favorites') {
+					query.IsFavorite = true;
+				}
                 userSettings.saveQuerySettings(savedQueryKey, query);
                 itemsContainer.refreshItems();
             });
