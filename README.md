@@ -101,7 +101,8 @@ Add tab 'About' to provide the client release number and notes as well as contac
 ### BetterFavorites
 In main tab 'favorites', raise the limit of listed items from 20 to 40.<br/>
 For legacy layouts, add a tab 'favorites' to the series browser.<br/>
-For legacy layouts, add filters and sort options to tab 'favorites' coming along the movies browser.
+For legacy layouts, add filters and sort options to tab 'favorites' coming along the movies browser.<br/>
+In the filters dialog, fix the 'Reset Filters' button grayed out even though there is active filters set.
 
 ### PersistentSettings
 Save user settings such as 'theme' into the server and allow them to persist through browser restarts.
