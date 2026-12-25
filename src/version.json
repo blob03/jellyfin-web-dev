@@ -1,0 +1,12 @@
+{
+    "name": "JellyCake",
+    "version": "13 PB-1.3",
+    "contact": "maxla2323@protonmail.com",
+    "description": "AppDescription",
+    "repository": "https://github.com/blob03/jellyfin-web-dev",
+    "releaseNotes": {
+        "13 PB-1.3": "### BetterFavorites\nIn main tab 'favorites', raise the limit of listed items from 20 to 40.\nFor all legacy layouts, add a tab 'favorites' to the series browser.\nFor all legacy layouts, add filters and sort options to tab 'favorites' coming along the movies browser.\nIn the filters dialog, fix the 'Reset Filters' button grayed out even though there are active filters set.\nFor TV layout, reduce width of tabs section in order to avoid overlapping with the adjustable clock.\n\n### PersistentSettings\nSave user settings such as 'theme' into the server and allow them to persist through browser restarts.",
+        "13 PB-1.2": "Jellyfin-web v13 PatchBundle 1.2.\nAdd tab 'About' providing version history and contact info.",
+        "13 PB-1.1": "Jellyfin-web v13 PatchBundle 1.1."
+    }
+}
