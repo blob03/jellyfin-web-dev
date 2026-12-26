@@ -46,11 +46,15 @@ class AboutTab {
 		this.currentUser = '';
 		const self = this;
 		
-		let html = '<div class="abouttab" style="display: flex;align-items: center;justify-content: center;">';
-		
+		let html = '<div class="abouttab">';
 		html += '<div class="paperList aboutframe">';
-		html += '<div><center><span class="aboutTitle1 aboutContent">' + appInfo.name + '</span></center></div>';
-		html += '<div><center><span class="aboutTitle2 aboutContent">' + globalize.translate(appInfo.description) + '</span></center></div>';
+		html += '<div class="aboutTitle2Container">';
+		html += '<div class="aboutTitle1Container">';
+		html += '<div class="aboutTitle1 aboutContent">' + appInfo.name + '</div>';
+		html += '<div class="aboutLogo"></div>';
+		html += '</div>';
+		html += '<div class="aboutTitle2 aboutContent">' + globalize.translate(appInfo.description) + '</div>';
+		html += '</div>';
 		html += '<br>';
 		html += '<div style="display: flex">';
 		html += '<div class="aboutLabel">' + globalize.translate('LabelAppHost') + '</div>';
@@ -222,8 +226,8 @@ class AboutTab {
 		req.dataType = 'json';
 		const url_proto_SSL = 'https://';
 		const url_base = 'blob03.github.io/jellyfin-web-dev/src/version.json';
-		//const url_cacheBuster = '?_=' + Date.now().toString();
-		const url_cacheBuster = '';
+		const url_cacheBuster = '?_=' + Date.now().toString();
+		//const url_cacheBuster = '';
 		req.url = url_proto_SSL + url_base + url_cacheBuster; 
 		if (!this.au || !this.vers)
 			return;
