@@ -19,6 +19,7 @@ import Events from '../../utils/events.ts';
 import toast from '../toast/toast';
 import LibraryMenu from '../../scripts/libraryMenu';
 import template from './displaySettings.template.html';
+import { pauseBackdrop } from '../backdrop/backdrop';
 
 import '../../elements/emby-select/emby-select';
 import '../../elements/emby-checkbox/emby-checkbox';
@@ -141,10 +142,14 @@ function loadForm(context, user, userSettings) {
     context.querySelector('#chkBlurhash').checked = userSettings.enableBlurhash();
     context.querySelector('#chkBackdrops').checked = userSettings.enableBackdrops();
 	context.querySelector('#backdropToolsFrame').classList.toggle('hide', !context.querySelector('#chkBackdrops').checked);
-	context.querySelector('#chkBackdrops').addEventListener('change',  () => {
-		context.querySelector('#backdropToolsFrame').classList.toggle('hide', !context.querySelector('#chkBackdrops').checked);
-	});
 
+	const bWidget = userSettings.enableBackdropWidget();
+	context.querySelector('#backdropToolsAll').checked = (bWidget === 7);
+	context.querySelector('#backdropToolsList').classList.toggle('hide', (bWidget === 7));
+	context.querySelector('#backdropToolsDetails').checked = (bWidget & 1);
+	context.querySelector('#backdropToolsControl').checked = (bWidget & 2);
+	context.querySelector('#backdropToolsContrast').checked = (bWidget & 4);
+	
 	context.querySelector('#chkClock').checked = userSettings.enableClock();
     context.querySelector('#chkDetailsBanner').checked = userSettings.detailsBanner();
     context.querySelector('#chkPinnedHeader').checked = userSettings.enablePinnedHeader();
@@ -214,6 +219,23 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     }
 
     layoutManager.setLayout(context.querySelector('.selectLayout').value);
+	
+	let bWidget = 0;
+	if (context.querySelector('#backdropToolsAll').checked)
+		bWidget = 7;
+	else {
+		if (context.querySelector('#backdropToolsDetails').checked)
+			bWidget = bWidget | 1;
+		if (context.querySelector('#backdropToolsControl').checked)
+			bWidget = bWidget | 2;
+		if (context.querySelector('#backdropToolsContrast').checked)
+			bWidget = bWidget | 4;
+	}
+	userSettingsInstance.enableBackdropWidget(bWidget);
+	
+	// When controls are turned off, backdrops rotation must be resumed.
+	if (bWidget & 2) pauseBackdrop(false);
+		
     return apiClient.updateUserConfiguration(user.Id, user.Configuration);
 }
 
@@ -257,6 +279,17 @@ function embed(options, self) {
     if (options.enableSaveButton) {
         options.element.querySelector('.btnSave').classList.remove('hide');
     }
+	options.element.querySelector('#backdropToolsAll').addEventListener('change', (e) => {
+		options.element.querySelector('#backdropToolsList').classList.toggle('hide', e.target.checked);
+		if (e.target.checked) {
+			options.element.querySelector('#backdropToolsDetails').checked = true;
+			options.element.querySelector('#backdropToolsControl').checked = true;
+			options.element.querySelector('#backdropToolsContrast').checked = true;
+		}
+	});
+	options.element.querySelector('#chkBackdrops').addEventListener('change',  () => {
+		options.element.querySelector('#backdropToolsFrame').classList.toggle('hide', !options.element.querySelector('#chkBackdrops').checked);
+	});
     self.loadData(options.autoFocus);
 }
 
