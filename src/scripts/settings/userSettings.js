@@ -197,6 +197,27 @@ export class UserSettings {
         return toBoolean(this.get('enableCinemaMode', false), true);
     }
 
+	/**
+     * Get or set 'Backdrop widget' state.
+     * @param {boolean|undefined} val - Between 0 and 3 inclusively.
+     * @return {boolean} 'Backdrop widget' state.
+		0: Nothing
+		7: Everything
+		1: Details
+		2: Control pannel
+		4: BackdropContrast
+     */
+    enableBackdropWidget(val) {
+		if (val !== undefined) 
+            return this.set('backdropWidget', parseInt(val, 10));
+        
+		const bw = parseInt(this.get('backdropWidget'), 10);
+		if (isNaN(bw) || bw < 0 || bw > 7) 
+			return 0; // default to 0 (none).
+        else 
+            return bw;
+    }
+	
     /**
      * Get or set 'Enable Audio Normalization' state.
      * @param {string|undefined} val - Flag to enable 'Enable Audio Normalization' or undefined.
@@ -809,6 +830,7 @@ export const enableThemeVideos = currentSettings.enableThemeVideos.bind(currentS
 export const enableFastFadein = currentSettings.enableFastFadein.bind(currentSettings);
 export const enableBlurhash = currentSettings.enableBlurhash.bind(currentSettings);
 export const enableBackdrops = currentSettings.enableBackdrops.bind(currentSettings);
+export const enableBackdropWidget = currentSettings.enableBackdropWidget.bind(currentSettings);
 export const detailsBanner = currentSettings.detailsBanner.bind(currentSettings);
 export const useEpisodeImagesInNextUpAndResume = currentSettings.useEpisodeImagesInNextUpAndResume.bind(currentSettings);
 export const language = currentSettings.language.bind(currentSettings);
