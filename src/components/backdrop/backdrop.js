@@ -7,6 +7,8 @@ import * as userSettings from '../../scripts/settings/userSettings';
 import { appRouter } from '../router/appRouter';
 import appSettings from '../../scripts/settings/appSettings';
 import './backdrop.scss';
+import toast from '../toast/toast';
+import globalize from 'lib/globalize';
 
 function enableAnimation() {
     return !browser.slow;
