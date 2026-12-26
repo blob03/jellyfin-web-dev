@@ -107,4 +107,3 @@ For TV layout, reduce width of tabs section in order to avoid overlapping with t
 
 ### PersistentSettings
 Save user settings such as 'theme' into the server and allow them to persist through browser restarts.
-
