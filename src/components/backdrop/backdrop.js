@@ -272,6 +272,55 @@ export function setBackdrop(url, imageOptions) {
     }
 }
 
+export function pauseBackdrop(x) {
+	const _bpp = document.querySelector('#backdropPlayPauseButton');
+	const _bpa = document.querySelector('#backdropRotationPause');
+	const _bpl = document.querySelector('#backdropRotationPlay');
+	const _bdc = document.querySelector('#backdropControlButton');
+
+	if (!_bpp || !_bpa || !_bpl || !_bdc)
+		return;
+	
+	const _delay = userSettings.slideshowInterval();
+	if (!_delay) {
+		_bpp.classList.add('hide');
+		return;
+	}
+	
+	_bpp.classList.remove('hide');
+	
+	if (x === undefined) {
+		if (_onPause === false) {
+			_onPause = true;
+			toast(globalize.translate('RotationOnPause'));
+			_bpa.classList.add('hide');
+			_bpl.classList.remove('hide');
+			clearInterval(_rotationInterval);
+			_rotationInterval = null;
+		} else {
+			_onPause = false;
+			toast(globalize.translate('RotationResume'));
+			_bpl.classList.add('hide');
+			_bpa.classList.remove('hide');
+			_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
+			onRotationInterval(+1);
+		}
+	} else { 
+		x = (x === true);
+		_onPause = x;
+		switch(x) {
+			case true:
+				_bpa.classList.add('hide');
+				_bpl.classList.remove('hide');
+				break;
+			case false:
+				_bpl.classList.add('hide');
+				_bpa.classList.remove('hide');
+				break;
+		}
+	}
+}
+	
 /**
  * @enum TransparencyLevel
  */
@@ -306,3 +355,4 @@ export function setBackdropTransparency(level) {
         backdropElem.classList.remove('hide');
     }
 }
+
