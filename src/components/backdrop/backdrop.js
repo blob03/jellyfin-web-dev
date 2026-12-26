@@ -4,7 +4,8 @@ import browser from '../../scripts/browser';
 import { playbackManager } from '../playback/playbackmanager';
 import dom from '../../utils/dom';
 import * as userSettings from '../../scripts/settings/userSettings';
-
+import { appRouter } from '../router/appRouter';
+import appSettings from '../../scripts/settings/appSettings';
 import './backdrop.scss';
 
 function enableAnimation() {
@@ -12,7 +13,8 @@ function enableAnimation() {
 }
 
 function enableRotation() {
-    return !browser.tv;
+    //return !browser.tv;
+	return true;
 }
 
 class Backdrop {
@@ -184,65 +186,75 @@ function getItemImageUrls(item, imageOptions) {
 }
 
 function getImageUrls(items, imageOptions) {
-    const list = [];
-    const onImg = img => {
-        list.push(img);
-    };
+	const lot = {details: [], list: []};
+	
+	for (let i = 0, length = items.length; i < length; i++) {
+		lot.list[i] = getItemImageUrls(items[i], imageOptions);
+		lot.details[i] = appRouter.getRouteUrl(items[i]) || '#';
+	}
 
-    for (let i = 0, length = items.length; i < length; i++) {
-        const itemImages = getItemImageUrls(items[i], imageOptions);
-        itemImages.forEach(onImg);
-    }
-
-    return list;
+	return lot;
 }
 
+let _rotationInterval;
+let _currentRotatingImages = {details: [], list: []};
+let _currentRotationIndex  = -1;
+	
 function enabled() {
     return userSettings.enableBackdrops();
 }
 
-let rotationInterval;
-let currentRotatingImages = [];
-let currentRotationIndex = -1;
-export function setBackdrops(items, imageOptions, isEnabled = false) {
-    if (isEnabled || enabled()) {
-        const images = getImageUrls(items, imageOptions);
+export function setBackdrops(items, imageOptions, enableImageRotation) {
+	if (!items || !enabled())
+		return;
+	
+	const images = getImageUrls(items, imageOptions);
+	if (!images?.list?.length) {
+		clearBackdrop();
+		hideBackdropWidget();
+		return;
+	}
+	if (images.list.length == 1) {
+		setBackdropImage(images.list[0]);
+		hideBackdropWidget();
+		return;	
+	}
 
-        if (images.length) {
-            setBackdropImages(images);
-        } else {
-            clearBackdrop();
-        }
-    }
+	startRotation(images, enableImageRotation);
 }
+	
+export function startRotation(images, enableImageRotation) {
+	clearRotation();
 
-export function setBackdropImages(images) {
-    if (isEqual(images, currentRotatingImages)) {
-        return;
-    }
+	if (images && images.list.length) {
+		if (enableImageRotation === false || !enableRotation()) {
+			setBackdropImage(images.list[0]);
+			hideBackdropWidget();
+			return;
+		}
+		if (!isEqual(images.list, _currentRotatingImages.list)) {
+			_currentRotatingImages = { ...images };
+			_currentRotationIndex = 0;
+		}
+	}
 
-    clearRotation();
+	const _delay = userSettings.slideshowInterval();
+	if (_delay && !_onPause) {
+		clearInterval(_rotationInterval);
+		_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
+	}
 
-    currentRotatingImages = images;
-    currentRotationIndex = -1;
-
-    if (images.length > 1 && enableRotation()) {
-        rotationInterval = setInterval(onRotationInterval, 10000);
-    }
-
-    onRotationInterval();
+	onRotationInterval(0);
+	return;
 }
-
 
 function clearRotation() {
-    const interval = rotationInterval;
-    if (interval) {
-        clearInterval(interval);
-    }
-
-    rotationInterval = null;
-    currentRotatingImages = [];
-    currentRotationIndex = -1;
+	if (_rotationInterval)
+		clearInterval(_rotationInterval);
+	_rotationInterval = null;
+	_currentRotatingImages.list = [];
+	_currentRotatingImages.details = [];
+	_currentRotationIndex = -1;
 }
 
 export function setBackdrop(url, imageOptions) {
@@ -272,39 +284,11 @@ export function showBackdropWidget(_item_url) {
 		return;
 	
 	const toolbox = userSettings.enableBackdropWidget();
-	switch(toolbox) {
-		case 0:
-			_bdw.classList.add('hide');
-			_bdc.classList.add('hide');
-			_bdi.classList.add('hide');
-			_bdco.classList.add('hide');
-			break;
-		
-		case 7:
-			_bdi.classList.remove('hide');
-			_bdc.classList.remove('hide');
-			_bdw.classList.remove('hide');
-			_bdco.classList.remove('hide');
-			break;
-			
-		default:
-			if (toolbox & 1)
-				_bdi.classList.remove('hide');
-			else
-				_bdi.classList.add('hide');
-			if (toolbox & 2)
-				_bdc.classList.remove('hide');
-			else
-				_bdc.classList.add('hide');
-			if (toolbox & 4)
-				_bdco.classList.remove('hide');
-			else
-				_bdco.classList.add('hide');
-			
-			if (toolbox)
-				_bdw.classList.remove('hide');
-			break;
-	}
+	_bdi.classList.toggle('hide', !(toolbox & 1));
+	_bdc.classList.toggle('hide', !(toolbox & 2));
+	_bdco.classList.toggle('hide', !(toolbox & 4));
+	_bdw.classList.toggle('hide', !toolbox);
+
 	if (_item_url)
 		_bdi.href = _item_url;
 	else
@@ -322,6 +306,7 @@ export function hideBackdropWidget() {
 	
 	if (!_bdw || !_bdc || !_bdi || !_bdco)
 		return;
+	
 	_bdw.classList.add('hide');
 	_bdc.classList.add('hide');
 	_bdi.classList.add('hide');
@@ -334,25 +319,14 @@ function onRotationInterval(x) {
 	}
 
 	let i = _currentRotationIndex + (x !== undefined? x:1);
-	switch(userSettings.enableBackdrops()) {
-		case 'Theme':
-			if (i < 0)
-				i = 4 - (-i % 4);
-			else
-				i = i % 4;
-			_currentRotationIndex = i;
-			setBackdropThemeImage('alt' + ( i + 1));
-			showBackdropWidget();
-			break;
-		
-		default:
-			if (i < 0)
-				i = _currentRotatingImages.list.length - (-i % _currentRotatingImages.list.length);
-			else
-				i = i % _currentRotatingImages.list.length;
-			_currentRotationIndex = i;
-			setBackdropImage(_currentRotatingImages.list[i]);
-			showBackdropWidget(_currentRotatingImages.details[i]);
+	if (userSettings.enableBackdrops()) {
+		if (i < 0)
+			i = _currentRotatingImages.list.length - (-i % _currentRotatingImages.list.length);
+		else
+			i = i % _currentRotatingImages.list.length;
+		_currentRotationIndex = i;
+		setBackdropImage(_currentRotatingImages.list[i]);
+		showBackdropWidget(_currentRotatingImages.details[i]);
 	}
 }
 
@@ -362,7 +336,7 @@ export function showNextBackdrop() {
 		clearInterval(_rotationInterval);
 		_rotationInterval = null;
 	}
-	onRotationInterval(+1);
+	onRotationInterval(1);
 	if (_delay && !_onPause)
 		_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
 }
