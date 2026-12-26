@@ -1,3 +1,10 @@
+
+.abouttab {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
 .aboutframe {
 	padding: 1rem;
 	background: rgba(20, 20, 20, 0.15) !important;
@@ -13,6 +20,14 @@
 	font-family: Quicksand-Regular;
 	color: #fff;
 	text-shadow: 1px 1px 4px #736a7d;
+	flex-grow: 1;
+}
+
+.aboutTitle2Container {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
 }
 
 .aboutTitle2 {
@@ -20,6 +35,24 @@
 	font-style: italic;
 	color: #eee;
 	text-shadow: 1px 1px 10px #382f44;
+}
+
+.aboutTitle1Container {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.aboutLogo {
+  background-image: url(../../../assets/img/jellycake.png);
+  background-size: contain;
+  background-repeat: no-repeat;
+  height: 4.7em;
+  width: 5em;
+  margin: 0;
+  margin-left: 1em;
+  flex-grow: 1;
 }
 
 .aboutLabel {
