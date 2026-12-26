@@ -140,6 +140,11 @@ function loadForm(context, user, userSettings) {
     context.querySelector('#chkFadein').checked = userSettings.enableFastFadein();
     context.querySelector('#chkBlurhash').checked = userSettings.enableBlurhash();
     context.querySelector('#chkBackdrops').checked = userSettings.enableBackdrops();
+	context.querySelector('#backdropToolsFrame').classList.toggle('hide', !context.querySelector('#chkBackdrops').checked);
+	context.querySelector('#chkBackdrops').addEventListener('change',  () => {
+		context.querySelector('#backdropToolsFrame').classList.toggle('hide', !context.querySelector('#chkBackdrops').checked);
+	});
+
 	context.querySelector('#chkClock').checked = userSettings.enableClock();
     context.querySelector('#chkDetailsBanner').checked = userSettings.detailsBanner();
     context.querySelector('#chkPinnedHeader').checked = userSettings.enablePinnedHeader();
