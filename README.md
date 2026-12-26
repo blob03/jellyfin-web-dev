@@ -107,3 +107,9 @@ For TV layout, reduce width of tabs section in order to avoid the overlapping of
 
 ### PersistentSettings
 Save user settings such as 'theme' into the server and allow them to persist through browser restarts.
+
+### AddBackdropsControl
+Add three new header tools to control the flow of backdrops.<br/>
+One to step forward/backward.<br/>
+Another to raise/lower backdrops contrast.<br/>
+A last one to redirect users to the detail page of current backdrop.
