@@ -1,4 +1,4 @@
-import { clearBackdrop, startRotation, setBackdrops } from '../components/backdrop/backdrop';
+import { clearBackdrop, startRotation, setBackdrops, hideBackdropWidget } from '../components/backdrop/backdrop';
 import * as userSettings from './settings/userSettings';
 import libraryMenu from './libraryMenu';
 import { pageClassOn } from '../utils/dashboard';
@@ -89,9 +89,11 @@ pageClassOn('pageshow', 'page', function () {
             } else {
                 page.classList.remove('backdropPage');
                 clearBackdrop();
+				hideBackdropWidget();
             }
         } else {
             clearBackdrop();
+			hideBackdropWidget();
         }
     }
 });
