@@ -111,8 +111,14 @@ function loadForm(context, user, userSettings) {
     } else {
         context.querySelector('.fldDateTimeLocale').classList.add('hide');
     }
+	
+	if (layoutManager.tv) {
+		context.querySelector('.chkClockContainer').classList.remove('hide');
+	} else {
+		context.querySelector('.chkClockContainer').classList.add('hide');
+	}
 
-    fillThemes(context.querySelector('#selectTheme'), userSettings.theme());
+	fillThemes(context.querySelector('#selectTheme'), userSettings.theme());
     fillThemes(context.querySelector('#selectDashboardTheme'), userSettings.dashboardTheme());
 
     loadScreensavers(context, userSettings);
@@ -128,15 +134,9 @@ function loadForm(context, user, userSettings) {
     context.querySelector('#chkFadein').checked = userSettings.enableFastFadein();
     context.querySelector('#chkBlurhash').checked = userSettings.enableBlurhash();
     context.querySelector('#chkBackdrops').checked = userSettings.enableBackdrops();
-	context.querySelector('#backdropToolsFrame').classList.toggle('hide', !context.querySelector('#chkBackdrops').checked);
 
-	const bWidget = userSettings.enableBackdropWidget();
-	context.querySelector('#backdropToolsAll').checked = (bWidget === 7);
-	context.querySelector('#backdropToolsList').classList.toggle('hide', (bWidget === 7));
-	context.querySelector('#backdropToolsDetails').checked = (bWidget & 1);
-	context.querySelector('#backdropToolsControl').checked = (bWidget & 2);
-	context.querySelector('#backdropToolsContrast').checked = (bWidget & 4);
-	
+	context.querySelector('#chkClock').checked = userSettings.enableClock();
+
     context.querySelector('#chkDetailsBanner').checked = userSettings.detailsBanner();
     context.querySelector('#chkDisableCustomCss').checked = userSettings.disableCustomCss();
     context.querySelector('#txtLocalCustomCss').value = userSettings.customCss();
@@ -158,7 +158,6 @@ function loadForm(context, user, userSettings) {
 }
 
 function saveUser(context, user, userSettingsInstance, apiClient) {
-	
     layoutManager.setLayout(context.querySelector('.selectLayout').value);
     user.Configuration.DisplayMissingEpisodes = context.querySelector('.chkDisplayMissingEpisodes').checked;
 
@@ -187,6 +186,10 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     userSettingsInstance.enableBlurhash(context.querySelector('#chkBlurhash').checked);
     userSettingsInstance.enableBackdrops(context.querySelector('#chkBackdrops').checked);
 	
+	const isClockEnabled = context.querySelector('#chkClock').checked;
+	userSettingsInstance.enableClock(isClockEnabled);
+	LibraryMenu.updateClock();
+
     userSettingsInstance.detailsBanner(context.querySelector('#chkDetailsBanner').checked);
     userSettingsInstance.disableCustomCss(context.querySelector('#chkDisableCustomCss').checked);
     userSettingsInstance.customCss(context.querySelector('#txtLocalCustomCss').value);
@@ -195,19 +198,6 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
         skinManager.setTheme(userSettingsInstance.theme());
     }
 	
-	let bWidget = 0;
-	if (context.querySelector('#backdropToolsAll').checked)
-		bWidget = 7;
-	else {
-		if (context.querySelector('#backdropToolsDetails').checked)
-			bWidget = bWidget | 1;
-		if (context.querySelector('#backdropToolsControl').checked)
-			bWidget = bWidget | 2;
-		if (context.querySelector('#backdropToolsContrast').checked)
-			bWidget = bWidget | 4;
-	}
-	userSettingsInstance.enableBackdropWidget(bWidget);
-		
     return apiClient.updateUserConfiguration(user.Id, user.Configuration);
 }
 
@@ -251,17 +241,6 @@ function embed(options, self) {
     if (options.enableSaveButton) {
         options.element.querySelector('.btnSave').classList.remove('hide');
     }
-	options.element.querySelector('#backdropToolsAll').addEventListener('change', (e) => {
-		options.element.querySelector('#backdropToolsList').classList.toggle('hide', e.target.checked);
-		if (e.target.checked) {
-			options.element.querySelector('#backdropToolsDetails').checked = true;
-			options.element.querySelector('#backdropToolsControl').checked = true;
-			options.element.querySelector('#backdropToolsContrast').checked = true;
-		}
-	});
-	options.element.querySelector('#chkBackdrops').addEventListener('change',  () => {
-		options.element.querySelector('#backdropToolsFrame').classList.toggle('hide', !options.element.querySelector('#chkBackdrops').checked);
-	});
     self.loadData(options.autoFocus);
 }
 

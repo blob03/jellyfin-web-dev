@@ -4,19 +4,15 @@ import browser from '../../scripts/browser';
 import { playbackManager } from '../playback/playbackmanager';
 import dom from '../../utils/dom';
 import * as userSettings from '../../scripts/settings/userSettings';
-import { appRouter } from '../router/appRouter';
-import appSettings from '../../scripts/settings/appSettings';
+
 import './backdrop.scss';
-import toast from '../toast/toast';
-import globalize from 'lib/globalize';
 
 function enableAnimation() {
     return !browser.slow;
 }
 
 function enableRotation() {
-    //return !browser.tv;
-	return true;
+    return !browser.tv;
 }
 
 class Backdrop {
@@ -188,76 +184,79 @@ function getItemImageUrls(item, imageOptions) {
 }
 
 function getImageUrls(items, imageOptions) {
-	const lot = {details: [], list: []};
-	
-	for (let i = 0, length = items.length; i < length; i++) {
-		lot.list[i] = getItemImageUrls(items[i], imageOptions);
-		lot.details[i] = appRouter.getRouteUrl(items[i]) || '#';
-	}
+    const list = [];
+    const onImg = img => {
+        list.push(img);
+    };
 
-	return lot;
+    for (let i = 0, length = items.length; i < length; i++) {
+        const itemImages = getItemImageUrls(items[i], imageOptions);
+        itemImages.forEach(onImg);
+    }
+
+    return list;
 }
 
-let _rotationInterval;
-let _currentRotatingImages = {details: [], list: []};
-let _currentRotationIndex  = -1;
-	
 function enabled() {
     return userSettings.enableBackdrops();
 }
 
-export function setBackdrops(items, imageOptions, enableImageRotation) {
-	if (!items || !enabled())
-		return;
-	
-	const images = getImageUrls(items, imageOptions);
-	if (!images?.list?.length) {
-		clearBackdrop();
-		hideBackdropWidget();
-		return;
-	}
-	if (images?.list?.length === 1) {
-		clearBackdrop();
-		hideBackdropWidget();
-		setBackdropImage(images.list[0]);
-		return;	
-	}
+let rotationInterval;
+let currentRotatingImages = [];
+let currentRotationIndex = -1;
+export function setBackdrops(items, imageOptions, isEnabled = false) {
+    if (isEnabled || enabled()) {
+        const images = getImageUrls(items, imageOptions);
 
-	startRotation(images, enableImageRotation);
+        if (images.length) {
+            setBackdropImages(images);
+        } else {
+            clearBackdrop();
+        }
+    }
 }
-	
-export function startRotation(images, enableImageRotation) {
-	clearRotation();
 
-	if (images?.list?.length) {
-		if (enableImageRotation === false || !enableRotation()) {
-			setBackdropImage(images.list[0]);
-			hideBackdropWidget();
-			return;
-		}
-		if (!isEqual(images?.list, _currentRotatingImages.list)) {
-			_currentRotatingImages = { ...images };
-			_currentRotationIndex = 0;
-		}
-	}
+export function setBackdropImages(images) {
+    if (isEqual(images, currentRotatingImages)) {
+        return;
+    }
 
-	const _delay = userSettings.slideshowInterval();
-	if (_delay && !_onPause) {
-		clearInterval(_rotationInterval);
-		_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
-	}
+    clearRotation();
 
-	onRotationInterval(0);
-	return;
+    currentRotatingImages = images;
+    currentRotationIndex = -1;
+
+    if (images.length > 1 && enableRotation()) {
+        rotationInterval = setInterval(onRotationInterval, 10000);
+    }
+
+    onRotationInterval();
+}
+
+function onRotationInterval() {
+    if (playbackManager.isPlayingLocally(['Video'])) {
+        return;
+    }
+
+    let newIndex = currentRotationIndex + 1;
+    if (newIndex >= currentRotatingImages.length) {
+        newIndex = 0;
+    }
+
+    currentRotationIndex = newIndex;
+    const currentImage = currentRotatingImages[newIndex];
+    setBackdropImage(currentImage);
 }
 
 function clearRotation() {
-	if (_rotationInterval)
-		clearInterval(_rotationInterval);
-	_rotationInterval = null;
-	_currentRotatingImages.list = [];
-	_currentRotatingImages.details = [];
-	_currentRotationIndex = -1;
+    const interval = rotationInterval;
+    if (interval) {
+        clearInterval(interval);
+    }
+
+    rotationInterval = null;
+    currentRotatingImages = [];
+    currentRotationIndex = -1;
 }
 
 export function setBackdrop(url, imageOptions) {
@@ -273,150 +272,6 @@ export function setBackdrop(url, imageOptions) {
     }
 }
 
-var _onPause = false;
-export function showBackdropWidget(_item_url) {
-	const _bdw =  document.querySelector('#backdropWidget');
-	const _bdc =  document.querySelector('#backdropControlButton');
-	const _bdi =  document.querySelector('#backdropInfoButton');
-	const _bdco =  document.querySelector('#backdropContrast');
-	
-	// Refresh play/pause button, hide if 'delay' set to 0.
-	pauseBackdrop(_onPause);
-	
-	if (!_bdw || !_bdc || !_bdi || !_bdco)
-		return;
-	
-	const toolbox = userSettings.enableBackdropWidget();
-	_bdi.classList.toggle('hide', !(toolbox & 1));
-	_bdc.classList.toggle('hide', !(toolbox & 2));
-	_bdco.classList.toggle('hide', !(toolbox & 4));
-	_bdw.classList.toggle('hide', !toolbox);
-
-	if (_item_url)
-		_bdi.href = _item_url;
-	else
-		_bdi.classList.add('hide');
-	
-	if (!_bdco.classList.contains('hide'))
-		setBackdropContrast();
-}
-
-export function hideBackdropWidget() {
-	const _bdw =  document.querySelector('#backdropWidget');
-	const _bdc =  document.querySelector('#backdropControlButton');
-	const _bdi =  document.querySelector('#backdropInfoButton');
-	const _bdco =  document.querySelector('#backdropContrast');
-	
-	if (!_bdw || !_bdc || !_bdi || !_bdco)
-		return;
-	
-	_bdw.classList.add('hide');
-	_bdc.classList.add('hide');
-	_bdi.classList.add('hide');
-	_bdco.classList.add('hide');
-}
-
-function onRotationInterval(x) {
-	if (playbackManager.isPlayingLocally(['Video'])) {
-		return;
-	}
-
-	let i = _currentRotationIndex + (x !== undefined? x:1);
-	if (userSettings.enableBackdrops()) {
-		if (i < 0)
-			i = _currentRotatingImages.list.length - (-i % _currentRotatingImages.list.length);
-		else
-			i = i % _currentRotatingImages.list.length;
-		_currentRotationIndex = i;
-		setBackdropImage(_currentRotatingImages.list[i]);
-		showBackdropWidget(_currentRotatingImages.details[i]);
-	}
-}
-
-export function showNextBackdrop() {
-	const _delay = userSettings.slideshowInterval();
-	if (_delay && !_onPause) {
-		clearInterval(_rotationInterval);
-		_rotationInterval = null;
-	}
-	onRotationInterval(1);
-	if (_delay && !_onPause)
-		_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
-}
-
-export function showPrevBackdrop() {
-	const _delay = userSettings.slideshowInterval();
-	if (_delay && !_onPause) {
-		clearInterval(_rotationInterval);
-		_rotationInterval = null;
-	}
-	onRotationInterval(-1);
-	if (_delay && !_onPause)
-		_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
-}
-
-export function setBackdropContrast(val) {
-	if (val === undefined)
-		val = document.querySelector('#backdropContrastSlider').value;
-	const _bc = document.querySelector('.backdropContainer');
-	if (val === undefined || _bc === undefined)
-		return;
-	val = parseFloat(val/10);
-	if (val !== isNaN) {
-		_bc.style.opacity = val;
-		appSettings.set('opacity', val);
-	}
-}
-	
-export function pauseBackdrop(x) {
-	const _bpp = document.querySelector('#backdropPlayPauseButton');
-	const _bpa = document.querySelector('#backdropRotationPause');
-	const _bpl = document.querySelector('#backdropRotationPlay');
-	const _bdc = document.querySelector('#backdropControlButton');
-
-	if (!_bpp || !_bpa || !_bpl || !_bdc)
-		return;
-	
-	const _delay = userSettings.slideshowInterval();
-	if (!_delay) {
-		_bpp.classList.add('hide');
-		return;
-	}
-	
-	_bpp.classList.remove('hide');
-	
-	if (x === undefined) {
-		if (_onPause === false) {
-			_onPause = true;
-			toast(globalize.translate('RotationOnPause'));
-			_bpa.classList.add('hide');
-			_bpl.classList.remove('hide');
-			clearInterval(_rotationInterval);
-			_rotationInterval = null;
-		} else {
-			_onPause = false;
-			toast(globalize.translate('RotationResume'));
-			_bpl.classList.add('hide');
-			_bpa.classList.remove('hide');
-			_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
-			onRotationInterval(1);
-		}
-	} else { 
-		x = (x === true);
-		_onPause = x;
-		switch(x) {
-			case true:
-				_bpa.classList.add('hide');
-				_bpl.classList.remove('hide');
-				break;
-			case false:
-				_bpl.classList.add('hide');
-				_bpa.classList.remove('hide');
-				break;
-		}
-	}
-}
-	
 /**
  * @enum TransparencyLevel
  */
@@ -451,4 +306,3 @@ export function setBackdropTransparency(level) {
         backdropElem.classList.remove('hide');
     }
 }
-
