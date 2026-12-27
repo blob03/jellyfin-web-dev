@@ -128,6 +128,9 @@ function loadForm(context, user, userSettings) {
     context.querySelector('#chkFadein').checked = userSettings.enableFastFadein();
     context.querySelector('#chkBlurhash').checked = userSettings.enableBlurhash();
     context.querySelector('#chkBackdrops').checked = userSettings.enableBackdrops();
+	
+	
+	
 	context.querySelector('#backdropToolsFrame').classList.toggle('hide', !context.querySelector('#chkBackdrops').checked);
 
 	const bWidget = userSettings.enableBackdropWidget();
@@ -159,7 +162,7 @@ function loadForm(context, user, userSettings) {
 
 function saveUser(context, user, userSettingsInstance, apiClient) {
 	
-	layoutManager.setLayout(context.querySelector('.selectLayout').value);
+    layoutManager.setLayout(context.querySelector('.selectLayout').value);
     user.Configuration.DisplayMissingEpisodes = context.querySelector('.chkDisplayMissingEpisodes').checked;
 
     if (appHost.supports(AppFeature.DisplayLanguage)) {
