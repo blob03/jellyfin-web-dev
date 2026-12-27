@@ -117,6 +117,12 @@ function updateFilterControls(context, options) {
         const filterName = elem.getAttribute('data-filter');
         elem.checked = filters.includes(`,${filterName}`);
     }
+	const hasFilters = getFilterStatus(query);
+	if (hasFilters) {
+		enableByClass(document, 'resetFilters');
+	} else {
+		disableByClass(document, 'resetFilters');
+	}
 }
 
 /**
