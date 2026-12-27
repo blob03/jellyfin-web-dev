@@ -19,7 +19,6 @@ import Events from '../../utils/events.ts';
 import toast from '../toast/toast';
 import LibraryMenu from '../../scripts/libraryMenu';
 import template from './displaySettings.template.html';
-import { pauseBackdrop } from '../backdrop/backdrop';
 
 import '../../elements/emby-select/emby-select';
 import '../../elements/emby-checkbox/emby-checkbox';
@@ -232,9 +231,6 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
 			bWidget = bWidget | 4;
 	}
 	userSettingsInstance.enableBackdropWidget(bWidget);
-	
-	// When controls are turned off, backdrops rotation must be resumed.
-	if (bWidget & 2) pauseBackdrop(false);
 		
     return apiClient.updateUserConfiguration(user.Id, user.Configuration);
 }
