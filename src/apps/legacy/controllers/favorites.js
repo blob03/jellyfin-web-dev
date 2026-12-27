@@ -199,7 +199,7 @@ function getFetchDataFn(section) {
             ExcludeLocationTypes: 'Virtual',
             EnableTotalRecordCount: false
         };
-        options.Limit = 200;
+        options.Limit = 40;
         const userId = apiClient.getCurrentUserId();
 
         if (section.types === BaseItemKind.Studio) {
