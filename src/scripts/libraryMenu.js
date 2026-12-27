@@ -24,6 +24,8 @@ import { getMenuLinks } from '../scripts/settings/webSettings';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
+import datetime from '../scripts/datetime';
+import { enableClock, clockTimeFmt, clockDateFmt, clockDateHidden } from './settings/userSettings';
 import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
 
 import '../elements/emby-button/paper-icon-button-light';
@@ -43,6 +45,15 @@ function renderHeader() {
     html += '<h3 class="pageTitle" aria-hidden="true"></h3>';
     html += '</div>';
     html += '<div class="headerRight">';
+    html += '<div class="clockFrameButton hide" style="display: flex;flex-direction: column; flex-grow: 1;margin-right: 1.2em;padding-right: .4em;padding-left: .4em;border: none;background: var(--jf-palette-AppBar-transparentBg);color: var(--jf-palette-text-secondary);">';
+    html += '<button class="currentDateButton emby-tab-button emby-button show-focus" style="display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;line-height: 1;padding: 0;font-weight: normal;">';
+    html += '<span class="currentDateText" style="font-size: .8em;padding-right: .1em;padding-left: 0;"></span>';
+    html += '</button>';
+    html += '<button class="currentTimeButton emby-tab-button emby-button show-focus" style="display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;line-height: 1;padding: 0;font-weight: normal;">';
+    html += '<span class="currentTimeText" style="font-size: 2em;padding-right: .1em;padding-left: 0;"></span>';
+    html += '<span class="currentNoteText" style="font-size: .8em;padding-right: 0;padding-left: .1em;"></span>';
+    html += '</button>';
+    html += '</div>';
 	
 	html += '<div id="backdropWidget" class="hide" style="height: 3.2rem;margin: 0 .29em !important;display: flex;flex-direction: row;justify-content: center;align-items: center;padding: 0 .4rem;border: 1px groove #99a5ad;">';
 	html += '<button href="#" type="button" id="backdropInfoButton" is="paper-icon-button-light" class="hide headerButton headerBackdropInfoButton headerButtonRight paper-icon-button-light" style="margin: 0"><span class="material-icons image_search"></span></button>';
@@ -86,6 +97,12 @@ function renderHeader() {
     headerAudioPlayerButton = skinHeader.querySelector('.headerAudioPlayerButton');
     headerSearchButton = skinHeader.querySelector('.headerSearchButton');
     headerSyncButton = skinHeader.querySelector('.headerSyncButton');
+    currentDateText = skinHeader.querySelector('.currentDateText');
+    currentTimeText = skinHeader.querySelector('.currentTimeText');
+    currentDateButton = skinHeader.querySelector('.currentDateButton');
+    currentTimeButton = skinHeader.querySelector('.currentTimeButton');
+    currentNoteText = skinHeader.querySelector('.currentNoteText');
+
 	backdropInfoButton = skinHeader.querySelector('#backdropInfoButton');
 	backdropPrevButton = skinHeader.querySelector('#backdropPrevButton');
 	backdropNextButton = skinHeader.querySelector('#backdropNextButton');
@@ -211,6 +228,8 @@ function updateUserInHeader(user) {
             headerSearchButton.classList.add('hide');
         }
     }
+
+    updateClock();
 	
 	if (enableBackdrops() && enableBackdropWidget()) showBackdropWidget();
 	else hideBackdropWidget();
@@ -226,6 +245,175 @@ function updateHeaderUserButton(src) {
         headerUserButton.classList.remove('headerUserButtonRound');
         headerUserButton.innerHTML = '<span class="material-icons person" aria-hidden="true"></span>';
     }
+}
+
+let clockIntervalID;
+let hasClockClickHandler = false;
+const timeFmt = { 'Idx': { 'Max': 4, 'Current': 0 }, 'Hidden': false, 'Current': {} };
+const dateFmt = { 'Idx': { 'Max': 6, 'Current': 0 }, 'Hidden': false, 'Current': {} };
+
+function updateClock() {
+    if (clockIntervalID) clearInterval(clockIntervalID);
+
+    const clockFrameButton = skinHeader.querySelector('.clockFrameButton');
+    if (!clockFrameButton) return;
+
+    if (layoutManager.tv && enableClock()) {
+        clockFrameButton.classList.remove('hide');
+        if (!hasClockClickHandler) {
+            currentTimeButton.addEventListener('click', clockReset);
+            currentDateButton.addEventListener('click', clockReset);
+            currentTimeButton.addEventListener('wheel', scrollTimeFmts, true);
+            currentDateButton.addEventListener('wheel', scrollDateFmts, true);
+            hasClockClickHandler = true;
+        }
+
+        clockReset(true);
+        dateRefresh(0);
+        timeRefresh(0);
+
+        clockIntervalID = setInterval(function() {
+            const x = new Date();
+            const _timestr = datetime.toLocaleTimeString(x, timeFmt.Current).split(' ');
+            currentTimeText.innerText = _timestr[0] ? _timestr[0] : '';
+
+            // Refresh the date and AM/PM/TZ markers only once every new hour.
+            if (!x.getMinutes() && !x.getSeconds()) {
+                currentDateText.innerText = datetime.toLocaleDateString(x, dateFmt.Current);
+                currentNoteText.innerText = (_timestr[1] ? _timestr[1] : '') + (_timestr[2] ? ' ' + _timestr[2] : '');
+            }
+        }, 1000);
+    } else {
+        clockFrameButton.classList.add('hide');
+        currentTimeButton.removeEventListener('click', clockReset);
+        currentDateButton.removeEventListener('click', clockReset);
+        currentTimeButton.removeEventListener('wheel', scrollTimeFmts, true);
+        currentDateButton.removeEventListener('wheel', scrollDateFmts, true);
+        hasClockClickHandler = false;
+    }
+}
+
+function scrollTimeFmts(ev) {
+    ev.preventDefault();
+    const delta = ev.deltaY;
+    if (delta > 0) timeRefresh(1);
+    if (delta < 0) timeRefresh(-1);
+}
+
+function scrollDateFmts(ev) {
+    ev.preventDefault();
+    const delta = ev.deltaY;
+    if (delta > 0) dateRefresh(1);
+    if (delta < 0) dateRefresh(-1);
+}
+
+function timeRefresh(Next) {
+    timeFmt.Current = getTimeFormat(Next);
+    const x = new Date();
+    const _timestr = datetime.toLocaleTimeString(x, timeFmt.Current).split(' ');
+    currentTimeText.innerText = _timestr[0] ? _timestr[0] : '';
+    currentNoteText.innerText = (_timestr[1] ? _timestr[1] : '') + (_timestr[2] ? ' ' + _timestr[2] : '');
+}
+
+function dateRefresh(Next) {
+    dateFmt.Current = getDateFormat(Next);
+    const x = new Date();
+    if (dateFmt.Hidden) currentDateButton.classList.add('hide');
+    else currentDateButton.classList.remove('hide');
+    currentDateText.innerText = datetime.toLocaleDateString(x, dateFmt.Current);
+}
+
+function clockReset(val) {
+    if (val === true) { dateFmt.Hidden = clockDateHidden(); } 
+    else {
+        dateFmt.Hidden = !dateFmt.Hidden;
+        clockDateHidden(dateFmt.Hidden);
+    }
+    dateRefresh(0);
+}
+
+function getTimeFormat(Next) {
+    if (isNaN(Next)) Next = 0;
+
+    if (!Next) timeFmt.Idx.Current = clockTimeFmt();
+    else timeFmt.Idx.Current += Next;
+
+    if (timeFmt.Idx.Current < 0) timeFmt.Idx.Current += timeFmt.Idx.Max;
+    timeFmt.Idx.Current %= timeFmt.Idx.Max;
+
+    const fmtTime = { 'hour': '2-digit', 'minute': '2-digit', 'second': '2-digit', 'timeZoneName': undefined };
+    switch (timeFmt.Idx.Current) {
+        case 0:
+            delete fmtTime['second'];
+            break;
+        case 1:
+            delete fmtTime['second'];
+            fmtTime['timeZoneName'] = 'short';
+            break;
+        case 2:
+            break;
+        case 3:
+            fmtTime['timeZoneName'] = 'short';
+            break;
+    }
+
+    if (Next) clockTimeFmt(timeFmt.Idx.Current);
+
+    return fmtTime;
+}
+
+function getDateFormat(Next) {
+    if (isNaN(Next)) Next = 0;
+
+    if (!Next) dateFmt.Idx.Current = clockDateFmt();
+    else dateFmt.Idx.Current += Next;
+
+    if (dateFmt.Idx.Current < 0) dateFmt.Idx.Current += dateFmt.Idx.Max;
+    dateFmt.Idx.Current %= dateFmt.Idx.Max;
+
+    const fmtDate = { 'day': '2-digit', 'month': '2-digit', 'year': '2-digit', 'weekday': undefined };
+    switch (dateFmt.Idx.Current) {
+        case 0:
+            fmtDate['day'] = '2-digit';
+            fmtDate['month'] = '2-digit';
+            fmtDate['year'] = 'numeric';
+            delete fmtDate['weekday'];
+            break;
+        case 1:
+            fmtDate['day'] = '2-digit';
+            fmtDate['month'] = '2-digit';
+            fmtDate['year'] = '2-digit';
+            delete fmtDate['weekday'];
+            break;
+        case 2:
+            fmtDate['day'] = 'numeric';
+            fmtDate['month'] = 'long';
+            fmtDate['year'] = 'numeric';
+            fmtDate['weekday'] = 'long';
+            break;
+        case 3:
+            fmtDate['day'] = 'numeric';
+            fmtDate['month'] = 'short';
+            fmtDate['year'] = 'numeric';
+            fmtDate['weekday'] = 'short';
+            break;
+        case 4:
+            fmtDate['day'] = 'numeric';
+            fmtDate['month'] = 'long';
+            fmtDate['year'] = 'numeric';
+            fmtDate['weekday'] = 'short';
+            break;
+        case 5:
+            fmtDate['day'] = 'numeric';
+            fmtDate['month'] = 'short';
+            fmtDate['year'] = 'numeric';
+            fmtDate['weekday'] = 'long';
+            break;
+    }
+
+    if (Next) clockDateFmt(dateFmt.Idx.Current);
+
+    return fmtDate;
 }
 
 function gotoBackdropInfo() {
@@ -757,6 +945,12 @@ let headerCastButton;
 let headerSearchButton;
 let headerAudioPlayerButton;
 let headerSyncButton;
+
+let currentDateText;
+let currentDateButton;
+let currentTimeText;
+let currentTimeButton;
+let currentNoteText;
 let backdropInfoButton;
 let backdropPrevButton;
 let backdropContrastSlider;
@@ -918,6 +1112,7 @@ loadNavDrawer();
 
 const LibraryMenu = {
     getTopParentId,
+    updateClock,
     onHardwareMenuButtonClick: function () {
         toggleMainDrawer();
     },
