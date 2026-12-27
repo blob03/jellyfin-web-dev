@@ -1557,6 +1557,8 @@
     "ResumeAt": "Resume from {0}",
     "ResumeLoadError": "Failed to load resume settings",
     "Rewind": "Rewind",
+    "RotationOnPause": "Rotation paused.",
+    "RotationResume": "Resuming rotation...",
     "Runtime": "Runtime",
     "Saturday": "Saturday",
     "Save": "Save",
