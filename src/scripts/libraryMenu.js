@@ -24,7 +24,7 @@ import { getMenuLinks } from '../scripts/settings/webSettings';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
-import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
+import { enableBackdrops, enableBackdropWidget } from './settings/userSettings'; 
 
 import '../elements/emby-button/paper-icon-button-light';
 
