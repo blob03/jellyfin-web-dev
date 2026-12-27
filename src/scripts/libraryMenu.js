@@ -12,7 +12,6 @@ import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast,
 import dom from '../utils/dom';
 import layoutManager from '../components/layoutManager';
 import inputManager from './inputManager';
-import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
 import viewManager from '../components/viewManager/viewManager';
 import { appRouter } from '../components/router/appRouter';
 import { appHost } from '../components/apphost';
@@ -32,7 +31,7 @@ import 'material-design-icons-iconfont';
 import '../styles/scrollstyles.scss';
 import '../styles/flexstyles.scss';
 import '../styles/backdropControl.scss';
-
+import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
 function renderHeader() {
     let html = '';
     html += '<div class="flex align-items-center flex-grow headerTop">';
