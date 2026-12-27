@@ -156,6 +156,7 @@ function loadForm(context, user, userSettings) {
 }
 
 function saveUser(context, user, userSettingsInstance, apiClient) {
+    layoutManager.setLayout(context.querySelector('.selectLayout').value);
     user.Configuration.DisplayMissingEpisodes = context.querySelector('.chkDisplayMissingEpisodes').checked;
 
     if (appHost.supports(AppFeature.DisplayLanguage)) {
@@ -196,7 +197,6 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
         skinManager.setTheme(userSettingsInstance.theme());
     }
 
-    layoutManager.setLayout(context.querySelector('.selectLayout').value);
     return apiClient.updateUserConfiguration(user.Id, user.Configuration);
 }
 
