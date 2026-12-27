@@ -172,6 +172,7 @@ function loadForm(context, user, userSettings) {
 }
 
 function saveUser(context, user, userSettingsInstance, apiClient) {
+    layoutManager.setLayout(context.querySelector('.selectLayout').value);
     user.Configuration.DisplayMissingEpisodes = context.querySelector('.chkDisplayMissingEpisodes').checked;
 
     if (appHost.supports(AppFeature.DisplayLanguage)) {
@@ -216,8 +217,6 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     if (user.Id === apiClient.getCurrentUserId()) {
         skinManager.setTheme(userSettingsInstance.theme());
     }
-
-    layoutManager.setLayout(context.querySelector('.selectLayout').value);
 	
 	let bWidget = 0;
 	if (context.querySelector('#backdropToolsAll').checked)
