@@ -198,7 +198,7 @@ function updateUserInHeader(user) {
     }
 
   updateClock();
-	
+
   requiresUserRefresh = false;
 }
 
