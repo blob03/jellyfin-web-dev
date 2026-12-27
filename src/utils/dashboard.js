@@ -108,20 +108,16 @@ export function logout() {
         // Reset cached views
         viewContainer.reset();
 
-        if (appHost.supports(AppFeature.MultiServer)) {
-            selectServer();
-        } else {
-            navigate('login');
-        }
+        navigate('login');
     });
 }
 
 export function getPluginUrl(name) {
-    return 'configurationpage?name=' + encodeURIComponent(name);
+    return `configurationpage?name=${encodeURIComponent(name)}`;
 }
 
 export function getConfigurationResourceUrl(name) {
-    return ServerConnections.currentApiClient().getUrl('web/ConfigurationPage', { name });
+    return ServerConnections.getApi().getUri('/web/ConfigurationPage', { name });
 }
 
 /**

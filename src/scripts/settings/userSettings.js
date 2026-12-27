@@ -1,6 +1,6 @@
+import { getDisplayPreferenceApi } from '@jellyfin/sdk/lib/utils/api/display-preference-api';
+
 import { getDisplayPreferencesQuery } from 'hooks/api/useDisplayPreferences';
-import { getUserQuery } from 'hooks/api/useUser';
-import { QUERY_KEY } from 'hooks/useUsers';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { StillWatchingOptions } from 'plugins/stillWatching/constants';
 import Events from 'utils/events';
@@ -17,7 +17,14 @@ const CLIENT_ID = 'emby';
 function onSaveTimeout() {
     const self = this;
     self.saveTimeout = null;
-    self.currentApiClient.updateDisplayPreferences(DISPLAY_PREFERENCES_ID, self.displayPrefs, self.currentUserId, CLIENT_ID);
+    const api = ServerConnections.getApi(self.currentServerId);
+    getDisplayPreferenceApi(api)
+        .updateDisplayPreferences({
+            client: CLIENT_ID,
+            userId: self.currentUserId,
+            displayPreferencesId: DISPLAY_PREFERENCES_ID,
+            displayPreferencesDto: self.displayPrefs
+        });
 }
 
 function saveServerPreferences(instance) {
@@ -69,14 +76,13 @@ export class UserSettings {
             clearTimeout(this.saveTimeout);
         }
 
-        // Resolve the ApiClient and Server ID from the input
-        const apiClient = typeof apiClientOrId === 'string' ? ServerConnections.getApi(apiClientOrId) : apiClientOrId;
-        const serverId = typeof apiClientOrId === 'string' ? apiClientOrId : apiClient?.serverId();
+        // Resolve the Server ID from the input
+        const serverId = typeof apiClientOrId === 'string' ? apiClientOrId : apiClientOrId?.serverId();
 
         this.currentUserId = userId;
-        this.currentApiClient = apiClient;
+        this.currentServerId = serverId;
 
-        if (!userId || !apiClient) {
+        if (!userId || !serverId) {
             this.displayPrefs = null;
             return Promise.resolve();
         }
@@ -85,7 +91,7 @@ export class UserSettings {
 
         const api = ServerConnections.getApi(serverId);
         return queryClient
-            .fetchQuery(getDisplayPreferencesQuery(
+            .query(getDisplayPreferencesQuery(
                 api,
                 {
                     displayPreferencesId: DISPLAY_PREFERENCES_ID,
@@ -136,29 +142,6 @@ export class UserSettings {
         }
 
         return appSettings.get(name, userId);
-    }
-
-    /**
-     * Get or set user config.
-     * @param {Object|undefined} config - Configuration or undefined.
-     * @return {Object|Promise} Configuration or Promise.
-     */
-    serverConfig(config) {
-        const apiClient = this.currentApiClient;
-        if (config) {
-            return apiClient
-                .updateUserConfiguration(this.currentUserId, config)
-                .then(() => {
-                    queryClient.invalidateQueries({
-                        queryKey: [ QUERY_KEY, this.currentUserId ]
-                    });
-                });
-        }
-
-        const api = ServerConnections.getApi(apiClient.serverId());
-        return queryClient
-            .fetchQuery(getUserQuery(api, { userId: this.currentUserId }))
-            .then(user => user.Configuration);
     }
 
     /**
@@ -214,6 +197,27 @@ export class UserSettings {
         return toBoolean(this.get('enableCinemaMode', false), true);
     }
 
+	/**
+     * Get or set 'Backdrop widget' state.
+     * @param {boolean|undefined} val - Between 0 and 3 inclusively.
+     * @return {boolean} 'Backdrop widget' state.
+		0: Nothing
+		7: Everything
+		1: Details
+		2: Control pannel
+		4: BackdropContrast
+     */
+    enableBackdropWidget(val) {
+		if (val !== undefined) 
+            return this.set('backdropWidget', parseInt(val, 10));
+        
+		const bw = parseInt(this.get('backdropWidget'), 10);
+		if (isNaN(bw) || bw < 0 || bw > 7) 
+			return 0; // default to 0 (none).
+        else 
+            return bw;
+    }
+	
     /**
      * Get or set 'Enable Audio Normalization' state.
      * @param {string|undefined} val - Flag to enable 'Enable Audio Normalization' or undefined.
@@ -221,10 +225,10 @@ export class UserSettings {
      */
     selectAudioNormalization(val) {
         if (val !== undefined) {
-            return this.set('selectAudioNormalization', val, false);
+            return this.set('selectAudioNormalization', val);
         }
 
-        return this.get('selectAudioNormalization', false) || 'TrackGain';
+        return this.get('selectAudioNormalization') || 'TrackGain';
     }
 
     /**
@@ -237,7 +241,7 @@ export class UserSettings {
             return this.set('enableNextVideoInfoOverlay', val.toString());
         }
 
-        return toBoolean(this.get('enableNextVideoInfoOverlay', false), true);
+        return toBoolean(this.get('enableNextVideoInfoOverlay'), true);
     }
 
     /**
@@ -250,7 +254,7 @@ export class UserSettings {
             return this.set('enableVideoRemainingTime', val.toString());
         }
 
-        return toBoolean(this.get('enableVideoRemainingTime', false), true);
+        return toBoolean(this.get('enableVideoRemainingTime'), true);
     }
 
     /**
@@ -260,10 +264,10 @@ export class UserSettings {
      */
     enableThemeSongs(val) {
         if (val !== undefined) {
-            return this.set('enableThemeSongs', val.toString(), false);
+            return this.set('enableThemeSongs', val.toString());
         }
 
-        return toBoolean(this.get('enableThemeSongs', false), false);
+        return toBoolean(this.get('enableThemeSongs'), false);
     }
 
     /**
@@ -273,10 +277,10 @@ export class UserSettings {
      */
     enableThemeVideos(val) {
         if (val !== undefined) {
-            return this.set('enableThemeVideos', val.toString(), false);
+            return this.set('enableThemeVideos', val.toString());
         }
 
-        return toBoolean(this.get('enableThemeVideos', false), false);
+        return toBoolean(this.get('enableThemeVideos'), false);
     }
 
     /**
@@ -286,10 +290,10 @@ export class UserSettings {
      */
     enableFastFadein(val) {
         if (val !== undefined) {
-            return this.set('fastFadein', val.toString(), false);
+            return this.set('fastFadein', val.toString());
         }
 
-        return toBoolean(this.get('fastFadein', false), true);
+        return toBoolean(this.get('fastFadein'), true);
     }
 
     /**
@@ -299,10 +303,10 @@ export class UserSettings {
      */
     enableBlurhash(val) {
         if (val !== undefined) {
-            return this.set('blurhash', val.toString(), false);
+            return this.set('blurhash', val.toString());
         }
 
-        return toBoolean(this.get('blurhash', false), true);
+        return toBoolean(this.get('blurhash'), true);
     }
 
     /**
@@ -312,10 +316,122 @@ export class UserSettings {
      */
     enableBackdrops(val) {
         if (val !== undefined) {
-            return this.set('enableBackdrops', val.toString(), false);
+            return this.set('enableBackdrops', val.toString());
         }
 
-        return toBoolean(this.get('enableBackdrops', false), false);
+        return toBoolean(this.get('enableBackdrops'), false);
+    }
+
+    /**
+     * Get or set 'Clock' state.
+     * @param {boolean|undefined} [val] - Flag to enable 'Clock' or undefined.
+     * @return {boolean} 'Clock' state.
+     */
+    enableClock(val) {
+        if (val !== undefined) {
+            return this.set('enableClock', val.toString());
+        }
+
+        return toBoolean(this.get('enableClock'), false);
+    }
+
+    /**
+     * Get or set 'Date hidden' state.
+     * @param {boolean|undefined} [val] - Flag to hide 'Date' or undefined.
+     * @return {boolean} 'Date hidden' state.
+     */
+    clockDateHidden(val) {
+        if (val !== undefined) {
+            return this.set('clockDateHidden', val.toString());
+        }
+
+        return toBoolean(this.get('clockDateHidden'), false);
+    }
+
+    /**
+     * Get or set 'Clock' time format index.
+     * @param {int|undefined} [val] - index of time format or undefined.
+     * @return {saved index of time format}.
+     */
+    clockTimeFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockTimeFmt', val.toString());
+        }
+        val = this.get('clockTimeFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
+    }
+
+    /**
+     * Get or set 'Clock' date format index.
+     * @param {int|undefined} [val] - index of date format or undefined.
+     * @return {saved index of date format}.
+     */
+    clockDateFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockDateFmt', val.toString());
+        }
+        val = this.get('clockDateFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
+    }
+
+    /**
+     * Get or set 'Clock' state.
+     * @param {boolean|undefined} [val] - Flag to enable 'Clock' or undefined.
+     * @return {boolean} 'Clock' state.
+     */
+    enableClock(val) {
+        if (val !== undefined) {
+            return this.set('enableClock', val.toString());
+        }
+
+        return toBoolean(this.get('enableClock'), false);
+    }
+
+    /**
+     * Get or set 'Date hidden' state.
+     * @param {boolean|undefined} [val] - Flag to hide 'Date' or undefined.
+     * @return {boolean} 'Date hidden' state.
+     */
+    clockDateHidden(val) {
+        if (val !== undefined) {
+            return this.set('clockDateHidden', val.toString());
+        }
+
+        return toBoolean(this.get('clockDateHidden'), false);
+    }
+
+    /**
+     * Get or set 'Clock' time format index.
+     * @param {int|undefined} [val] - index of time format or undefined.
+     * @return {saved index of time format}.
+     */
+    clockTimeFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockTimeFmt', val.toString());
+        }
+        val = this.get('clockTimeFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
+    }
+
+    /**
+     * Get or set 'Clock' date format index.
+     * @param {int|undefined} [val] - index of date format or undefined.
+     * @return {saved index of date format}.
+     */
+    clockDateFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockDateFmt', val.toString());
+        }
+        val = this.get('clockDateFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
     }
 
     /**
@@ -325,10 +441,10 @@ export class UserSettings {
      */
     disableCustomCss(val) {
         if (val !== undefined) {
-            return this.set('disableCustomCss', val.toString(), false);
+            return this.set('disableCustomCss', val.toString());
         }
 
-        return toBoolean(this.get('disableCustomCss', false), false);
+        return toBoolean(this.get('disableCustomCss'), false);
     }
 
     /**
@@ -338,10 +454,10 @@ export class UserSettings {
      */
     customCss(val) {
         if (val !== undefined) {
-            return this.set('customCss', val.toString(), false);
+            return this.set('customCss', val.toString());
         }
 
-        return this.get('customCss', false);
+        return this.get('customCss');
     }
 
     /**
@@ -351,10 +467,10 @@ export class UserSettings {
      */
     detailsBanner(val) {
         if (val !== undefined) {
-            return this.set('detailsBanner', val.toString(), false);
+            return this.set('detailsBanner', val.toString());
         }
 
-        return toBoolean(this.get('detailsBanner', false), true);
+        return toBoolean(this.get('detailsBanner'), true);
     }
 
     /**
@@ -377,10 +493,10 @@ export class UserSettings {
      */
     language(val) {
         if (val !== undefined) {
-            return this.set('language', val.toString(), false);
+            return this.set('language', val.toString());
         }
 
-        return this.get('language', false);
+        return this.get('language');
     }
 
     /**
@@ -390,10 +506,10 @@ export class UserSettings {
      */
     dateTimeLocale(val) {
         if (val !== undefined) {
-            return this.set('datetimelocale', val.toString(), false);
+            return this.set('datetimelocale', val.toString());
         }
 
-        return this.get('datetimelocale', false);
+        return this.get('datetimelocale');
     }
 
     /**
@@ -442,10 +558,10 @@ export class UserSettings {
      */
     skin(val) {
         if (val !== undefined) {
-            return this.set('skin', val, false);
+            return this.set('skin', val);
         }
 
-        return this.get('skin', false);
+        return this.get('skin');
     }
 
     /**
@@ -455,10 +571,36 @@ export class UserSettings {
      */
     theme(val) {
         if (val !== undefined) {
-            return this.set('appTheme', val, false);
+            return this.set('appTheme', val);
         }
 
-        return this.get('appTheme', false);
+        return this.get('appTheme');
+    }
+
+    /**
+     * Get or set 'pinned Header' state.
+     * @param {boolean|undefined} val - mode ref to enable 'pinned Header' or undefined.
+     * @return {boolean} 'pinned Header' state.
+     */
+    enablePinnedHeader(val) {
+        if (val !== undefined) {
+            return this.set('pinnedHeader', val.toString());
+        }
+
+        return toBoolean(this.get('pinnedHeader'), false);
+    }
+
+    /**
+     * Get or set 'pinned Header' state.
+     * @param {boolean|undefined} val - mode ref to enable 'pinned Header' or undefined.
+     * @return {boolean} 'pinned Header' state.
+     */
+    enablePinnedHeader(val) {
+        if (val !== undefined) {
+            return this.set('pinnedHeader', val.toString());
+        }
+
+        return toBoolean(this.get('pinnedHeader'), false);
     }
 
     /**
@@ -468,10 +610,10 @@ export class UserSettings {
      */
     screensaver(val) {
         if (val !== undefined) {
-            return this.set('screensaver', val, false);
+            return this.set('screensaver', val);
         }
 
-        return this.get('screensaver', false);
+        return this.get('screensaver');
     }
 
     /**
@@ -481,10 +623,10 @@ export class UserSettings {
      */
     backdropScreensaverInterval(val) {
         if (val !== undefined) {
-            return this.set('backdropScreensaverInterval', val.toString(), false);
+            return this.set('backdropScreensaverInterval', val.toString());
         }
 
-        return parseInt(this.get('backdropScreensaverInterval', false), 10) || 5;
+        return parseInt(this.get('backdropScreensaverInterval'), 10) || 5;
     }
 
     /**
@@ -494,10 +636,10 @@ export class UserSettings {
      */
     slideshowInterval(val) {
         if (val !== undefined) {
-            return this.set('slideshowInterval', val.toString(), false);
+            return this.set('slideshowInterval', val.toString());
         }
 
-        return parseInt(this.get('slideshowInterval', false), 10) || 5;
+        return parseInt(this.get('slideshowInterval'), 10) || 5;
     }
 
     /**
@@ -507,10 +649,10 @@ export class UserSettings {
      */
     screensaverTime(val) {
         if (val !== undefined) {
-            return this.set('screensaverTime', val.toString(), false);
+            return this.set('screensaverTime', val.toString());
         }
 
-        return parseInt(this.get('screensaverTime', false), 10) || 180;
+        return parseInt(this.get('screensaverTime'), 10) || 180;
     }
 
     /**
@@ -520,10 +662,10 @@ export class UserSettings {
      */
     libraryPageSize(val) {
         if (val !== undefined) {
-            return this.set('libraryPageSize', val.toString(), false);
+            return this.set('libraryPageSize', val.toString());
         }
 
-        const libraryPageSize = parseInt(this.get('libraryPageSize', false), 10);
+        const libraryPageSize = parseInt(this.get('libraryPageSize'), 10);
         if (libraryPageSize === 0) {
             // Explicitly return 0 to avoid returning 100 because 0 is falsy.
             return 0;
@@ -539,10 +681,10 @@ export class UserSettings {
      */
     maxDaysForNextUp(val) {
         if (val !== undefined) {
-            return this.set('maxDaysForNextUp', val.toString(), false);
+            return this.set('maxDaysForNextUp', val.toString());
         }
 
-        const maxDaysForNextUp = parseInt(this.get('maxDaysForNextUp', false), 10);
+        const maxDaysForNextUp = parseInt(this.get('maxDaysForNextUp'), 10);
         if (maxDaysForNextUp === 0) {
             // Explicitly return 0 to avoid returning 100 because 0 is falsy.
             return 0;
@@ -571,10 +713,10 @@ export class UserSettings {
      */
     soundEffects(val) {
         if (val !== undefined) {
-            return this.set('soundeffects', val, false);
+            return this.set('soundeffects', val);
         }
 
-        return this.get('soundeffects', false);
+        return this.get('soundeffects');
     }
 
     /**
@@ -584,10 +726,10 @@ export class UserSettings {
      */
     stillWatchingPrompt(val) {
         if (val !== undefined) {
-            return this.set('stillWatchingPrompt', val, false);
+            return this.set('stillWatchingPrompt', val);
         }
 
-        return this.get('stillWatchingPrompt', false) || StillWatchingOptions.Disabled;
+        return this.get('stillWatchingPrompt') || StillWatchingOptions.Disabled;
     }
 
     /**
@@ -728,11 +870,14 @@ export const currentSettings = new UserSettings;
 export const setUserInfo = currentSettings.setUserInfo.bind(currentSettings);
 export const set = currentSettings.set.bind(currentSettings);
 export const get = currentSettings.get.bind(currentSettings);
-export const serverConfig = currentSettings.serverConfig.bind(currentSettings);
 export const allowedAudioChannels = currentSettings.allowedAudioChannels.bind(currentSettings);
 export const preferFmp4HlsContainer = currentSettings.preferFmp4HlsContainer.bind(currentSettings);
 export const limitSegmentLength = currentSettings.limitSegmentLength.bind(currentSettings);
 export const enableCinemaMode = currentSettings.enableCinemaMode.bind(currentSettings);
+export const enableClock = currentSettings.enableClock.bind(currentSettings);
+export const clockDateHidden = currentSettings.clockDateHidden.bind(currentSettings);
+export const clockTimeFmt = currentSettings.clockTimeFmt.bind(currentSettings);
+export const clockDateFmt = currentSettings.clockDateFmt.bind(currentSettings);
 export const selectAudioNormalization = currentSettings.selectAudioNormalization.bind(currentSettings);
 export const enableNextVideoInfoOverlay = currentSettings.enableNextVideoInfoOverlay.bind(currentSettings);
 export const enableVideoRemainingTime = currentSettings.enableVideoRemainingTime.bind(currentSettings);
@@ -741,6 +886,7 @@ export const enableThemeVideos = currentSettings.enableThemeVideos.bind(currentS
 export const enableFastFadein = currentSettings.enableFastFadein.bind(currentSettings);
 export const enableBlurhash = currentSettings.enableBlurhash.bind(currentSettings);
 export const enableBackdrops = currentSettings.enableBackdrops.bind(currentSettings);
+export const enableBackdropWidget = currentSettings.enableBackdropWidget.bind(currentSettings);
 export const detailsBanner = currentSettings.detailsBanner.bind(currentSettings);
 export const useEpisodeImagesInNextUpAndResume = currentSettings.useEpisodeImagesInNextUpAndResume.bind(currentSettings);
 export const language = currentSettings.language.bind(currentSettings);
@@ -750,6 +896,7 @@ export const skipForwardLength = currentSettings.skipForwardLength.bind(currentS
 export const dashboardTheme = currentSettings.dashboardTheme.bind(currentSettings);
 export const skin = currentSettings.skin.bind(currentSettings);
 export const theme = currentSettings.theme.bind(currentSettings);
+export const enablePinnedHeader = currentSettings.enablePinnedHeader.bind(currentSettings);
 export const screensaver = currentSettings.screensaver.bind(currentSettings);
 export const backdropScreensaverInterval = currentSettings.backdropScreensaverInterval.bind(currentSettings);
 export const slideshowInterval = currentSettings.slideshowInterval.bind(currentSettings);
