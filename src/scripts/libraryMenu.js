@@ -25,9 +25,6 @@ import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
 import datetime from '../scripts/datetime';
 import { enableClock, clockTimeFmt, clockDateFmt, clockDateHidden } from './settings/userSettings';
-
-
-
 import '../elements/emby-button/paper-icon-button-light';
 import 'material-design-icons-iconfont';
 import '../styles/scrollstyles.scss';
