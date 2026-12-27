@@ -225,10 +225,10 @@ export class UserSettings {
      */
     selectAudioNormalization(val) {
         if (val !== undefined) {
-            return this.set('selectAudioNormalization', val);
+            return this.set('selectAudioNormalization', val, false);
         }
 
-        return this.get('selectAudioNormalization') || 'TrackGain';
+        return this.get('selectAudioNormalization', false) || 'TrackGain';
     }
 
     /**
@@ -241,7 +241,7 @@ export class UserSettings {
             return this.set('enableNextVideoInfoOverlay', val.toString());
         }
 
-        return toBoolean(this.get('enableNextVideoInfoOverlay'), true);
+        return toBoolean(this.get('enableNextVideoInfoOverlay', false), true);
     }
 
     /**
@@ -254,7 +254,7 @@ export class UserSettings {
             return this.set('enableVideoRemainingTime', val.toString());
         }
 
-        return toBoolean(this.get('enableVideoRemainingTime'), true);
+        return toBoolean(this.get('enableVideoRemainingTime', false), true);
     }
 
     /**
@@ -264,10 +264,10 @@ export class UserSettings {
      */
     enableThemeSongs(val) {
         if (val !== undefined) {
-            return this.set('enableThemeSongs', val.toString());
+            return this.set('enableThemeSongs', val.toString(), false);
         }
 
-        return toBoolean(this.get('enableThemeSongs'), false);
+        return toBoolean(this.get('enableThemeSongs', false), false);
     }
 
     /**
@@ -277,10 +277,10 @@ export class UserSettings {
      */
     enableThemeVideos(val) {
         if (val !== undefined) {
-            return this.set('enableThemeVideos', val.toString());
+            return this.set('enableThemeVideos', val.toString(), false);
         }
 
-        return toBoolean(this.get('enableThemeVideos'), false);
+        return toBoolean(this.get('enableThemeVideos', false), false);
     }
 
     /**
@@ -290,10 +290,10 @@ export class UserSettings {
      */
     enableFastFadein(val) {
         if (val !== undefined) {
-            return this.set('fastFadein', val.toString());
+            return this.set('fastFadein', val.toString(), false);
         }
 
-        return toBoolean(this.get('fastFadein'), true);
+        return toBoolean(this.get('fastFadein', false), true);
     }
 
     /**
@@ -303,10 +303,10 @@ export class UserSettings {
      */
     enableBlurhash(val) {
         if (val !== undefined) {
-            return this.set('blurhash', val.toString());
+            return this.set('blurhash', val.toString(), false);
         }
 
-        return toBoolean(this.get('blurhash'), true);
+        return toBoolean(this.get('blurhash', false), true);
     }
 
     /**
@@ -316,10 +316,10 @@ export class UserSettings {
      */
     enableBackdrops(val) {
         if (val !== undefined) {
-            return this.set('enableBackdrops', val.toString());
+            return this.set('enableBackdrops', val.toString(), false);
         }
 
-        return toBoolean(this.get('enableBackdrops'), false);
+        return toBoolean(this.get('enableBackdrops', false), false);
     }
 
     /**
@@ -329,10 +329,10 @@ export class UserSettings {
      */
     disableCustomCss(val) {
         if (val !== undefined) {
-            return this.set('disableCustomCss', val.toString());
+            return this.set('disableCustomCss', val.toString(), false);
         }
 
-        return toBoolean(this.get('disableCustomCss'), false);
+        return toBoolean(this.get('disableCustomCss', false), false);
     }
 
     /**
@@ -342,10 +342,10 @@ export class UserSettings {
      */
     customCss(val) {
         if (val !== undefined) {
-            return this.set('customCss', val.toString());
+            return this.set('customCss', val.toString(), false);
         }
 
-        return this.get('customCss');
+        return this.get('customCss', false);
     }
 
     /**
@@ -355,10 +355,10 @@ export class UserSettings {
      */
     detailsBanner(val) {
         if (val !== undefined) {
-            return this.set('detailsBanner', val.toString());
+            return this.set('detailsBanner', val.toString(), false);
         }
 
-        return toBoolean(this.get('detailsBanner'), true);
+        return toBoolean(this.get('detailsBanner', false), true);
     }
 
     /**
@@ -381,10 +381,10 @@ export class UserSettings {
      */
     language(val) {
         if (val !== undefined) {
-            return this.set('language', val.toString());
+            return this.set('language', val.toString(), false);
         }
 
-        return this.get('language');
+        return this.get('language', false);
     }
 
     /**
@@ -394,10 +394,10 @@ export class UserSettings {
      */
     dateTimeLocale(val) {
         if (val !== undefined) {
-            return this.set('datetimelocale', val.toString());
+            return this.set('datetimelocale', val.toString(), false);
         }
 
-        return this.get('datetimelocale');
+        return this.get('datetimelocale', false);
     }
 
     /**
@@ -446,10 +446,10 @@ export class UserSettings {
      */
     skin(val) {
         if (val !== undefined) {
-            return this.set('skin', val);
+            return this.set('skin', val, false);
         }
 
-        return this.get('skin');
+        return this.get('skin', false);
     }
 
     /**
@@ -459,12 +459,11 @@ export class UserSettings {
      */
     theme(val) {
         if (val !== undefined) {
-            return this.set('appTheme', val);
+            return this.set('appTheme', val, false);
         }
 
-        return this.get('appTheme');
+        return this.get('appTheme', false);
     }
-
 
     /**
      * Get or set screensaver.
@@ -473,10 +472,10 @@ export class UserSettings {
      */
     screensaver(val) {
         if (val !== undefined) {
-            return this.set('screensaver', val);
+            return this.set('screensaver', val, false);
         }
 
-        return this.get('screensaver');
+        return this.get('screensaver', false);
     }
 
     /**
@@ -486,10 +485,10 @@ export class UserSettings {
      */
     backdropScreensaverInterval(val) {
         if (val !== undefined) {
-            return this.set('backdropScreensaverInterval', val.toString());
+            return this.set('backdropScreensaverInterval', val.toString(), false);
         }
 
-        return parseInt(this.get('backdropScreensaverInterval'), 10) || 5;
+        return parseInt(this.get('backdropScreensaverInterval', false), 10) || 5;
     }
 
     /**
@@ -499,10 +498,10 @@ export class UserSettings {
      */
     slideshowInterval(val) {
         if (val !== undefined) {
-            return this.set('slideshowInterval', val.toString());
+            return this.set('slideshowInterval', val.toString(), false);
         }
 
-        return parseInt(this.get('slideshowInterval'), 10) || 5;
+        return parseInt(this.get('slideshowInterval', false), 10) || 5;
     }
 
     /**
@@ -512,10 +511,10 @@ export class UserSettings {
      */
     screensaverTime(val) {
         if (val !== undefined) {
-            return this.set('screensaverTime', val.toString());
+            return this.set('screensaverTime', val.toString(), false);
         }
 
-        return parseInt(this.get('screensaverTime'), 10) || 180;
+        return parseInt(this.get('screensaverTime', false), 10) || 180;
     }
 
     /**
@@ -525,10 +524,10 @@ export class UserSettings {
      */
     libraryPageSize(val) {
         if (val !== undefined) {
-            return this.set('libraryPageSize', val.toString());
+            return this.set('libraryPageSize', val.toString(), false);
         }
 
-        const libraryPageSize = parseInt(this.get('libraryPageSize'), 10);
+        const libraryPageSize = parseInt(this.get('libraryPageSize', false), 10);
         if (libraryPageSize === 0) {
             // Explicitly return 0 to avoid returning 100 because 0 is falsy.
             return 0;
@@ -544,10 +543,10 @@ export class UserSettings {
      */
     maxDaysForNextUp(val) {
         if (val !== undefined) {
-            return this.set('maxDaysForNextUp', val.toString());
+            return this.set('maxDaysForNextUp', val.toString(), false);
         }
 
-        const maxDaysForNextUp = parseInt(this.get('maxDaysForNextUp'), 10);
+        const maxDaysForNextUp = parseInt(this.get('maxDaysForNextUp', false), 10);
         if (maxDaysForNextUp === 0) {
             // Explicitly return 0 to avoid returning 100 because 0 is falsy.
             return 0;
@@ -576,10 +575,10 @@ export class UserSettings {
      */
     soundEffects(val) {
         if (val !== undefined) {
-            return this.set('soundeffects', val);
+            return this.set('soundeffects', val, false);
         }
 
-        return this.get('soundeffects');
+        return this.get('soundeffects', false);
     }
 
     /**
@@ -589,10 +588,10 @@ export class UserSettings {
      */
     stillWatchingPrompt(val) {
         if (val !== undefined) {
-            return this.set('stillWatchingPrompt', val);
+            return this.set('stillWatchingPrompt', val, false);
         }
 
-        return this.get('stillWatchingPrompt') || StillWatchingOptions.Disabled;
+        return this.get('stillWatchingPrompt', false) || StillWatchingOptions.Disabled;
     }
 
     /**
