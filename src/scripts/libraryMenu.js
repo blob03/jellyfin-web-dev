@@ -199,7 +199,7 @@ function updateUserInHeader(user) {
 
     updateClock();
 	
-    requiresUserRefresh = false;
+  requiresUserRefresh = false;
 }
 
 function updateHeaderUserButton(src) {
