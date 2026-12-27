@@ -196,7 +196,6 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     if (user.Id === apiClient.getCurrentUserId()) {
         skinManager.setTheme(userSettingsInstance.theme());
     }
-
     return apiClient.updateUserConfiguration(user.Id, user.Configuration);
 }
 
