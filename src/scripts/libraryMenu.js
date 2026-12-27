@@ -8,7 +8,7 @@ import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { EventType } from 'constants/eventType';
 import { queryClient } from 'utils/query/queryClient';
-import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast } from '../components/backdrop/backdrop';
+import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast, showBackdropWidget, hideBackdropWidget } from '../components/backdrop/backdrop';
 import dom from '../utils/dom';
 import layoutManager from '../components/layoutManager';
 import inputManager from './inputManager';
@@ -26,7 +26,7 @@ import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
 import datetime from '../scripts/datetime';
-import { enableClock, clockTimeFmt, clockDateFmt, clockDateHidden } from './settings/userSettings';
+import { enableClock, clockTimeFmt, clockDateFmt, clockDateHidden, enableBackdrops, enableBackdropWidget } from './settings/userSettings';
 
 import '../elements/emby-button/paper-icon-button-light';
 
@@ -232,6 +232,9 @@ function updateUserInHeader(user) {
 
 	const isPinned = enablePinnedHeader();
     skinHeader.classList.toggle('pinned', isPinned);
+	
+	if (enableBackdrops() && enableBackdropWidget()) showBackdropWidget();
+	else hideBackdropWidget();
 	
     requiresUserRefresh = false;
 }
