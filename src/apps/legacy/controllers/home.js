@@ -25,11 +25,19 @@ class HomeView extends TabbedView {
     }
 
     getTabs() {
-        return [{
+		return [{
+			name: '<span class="material-icons home skinHeader-withBackground" title="' + globalize.translate('Home') + '" style="box-shadow: 0 0 0 0 rgba(0,0,0,0) !important;background: rgba(0,0,0,0) !important;font-size: 1.5rem;"></span>'
+			}, {
+			name: '<span class="material-icons favorite skinHeader-withBackground" title="' + globalize.translate('Favorites') + '" style="box-shadow: 0 0 0 0 rgba(0,0,0,0) !important;background: rgba(0,0,0,0) !important;font-size: 1.5rem;"></span>'
+			}, {
+			name: '<span class="material-icons info skinHeader-withBackground" title="' + globalize.translate('About') + '" style="box-shadow: 0 0 0 0 rgba(0,0,0,0) !important;background: rgba(0,0,0,0) !important;font-size: 1.5rem;"></span>'
+		}];
+
+     /*   return [{
             name: globalize.translate('Home')
         }, {
             name: globalize.translate('Favorites')
-        }];
+        }];*/
     }
 
     getTabController(index) {
@@ -46,6 +54,10 @@ class HomeView extends TabbedView {
 
             case 1:
                 depends = 'favorites';
+                break;
+
+			case 2:
+                depends = 'about';
         }
 
         const instance = this;
