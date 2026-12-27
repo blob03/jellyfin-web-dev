@@ -12,6 +12,7 @@ import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast,
 import dom from '../utils/dom';
 import layoutManager from '../components/layoutManager';
 import inputManager from './inputManager';
+import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
 import viewManager from '../components/viewManager/viewManager';
 import { appRouter } from '../components/router/appRouter';
 import { appHost } from '../components/apphost';
@@ -23,8 +24,7 @@ import imageHelper from '../utils/image';
 import { getMenuLinks } from '../scripts/settings/webSettings';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
-import { getParameterByName } from '../utils/url.ts';
-import { enableBackdrops, enableBackdropWidget } from './settings/userSettings'; 
+import { getParameterByName } from '../utils/url.ts'; 
 
 import '../elements/emby-button/paper-icon-button-light';
 
