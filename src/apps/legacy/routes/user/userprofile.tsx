@@ -50,6 +50,13 @@ const UserProfile: FunctionComponent = () => {
         const userImage = (page.querySelector('#image') as HTMLDivElement);
         userImage.style.backgroundImage = 'url(' + imageUrl + ')';
 
+        // Update the avatar image in the header as well
+        // For the modern layout
+        const userHeaderImage = (document.querySelector('.MuiAvatar-img') as HTMLImageElement);
+        if (userHeaderImage) userHeaderImage.src = imageUrl;
+        // and the others.
+        void libraryMenu.then(menu => menu.updateHeaderUserButton(imageUrl));
+
         if (!user.Policy) {
             throw new Error('Unexpected null user.Policy');
         }
