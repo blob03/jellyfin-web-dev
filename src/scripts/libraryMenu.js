@@ -8,7 +8,7 @@ import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { EventType } from 'constants/eventType';
 import { queryClient } from 'utils/query/queryClient';
-
+import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast, showBackdropWidget, hideBackdropWidget } from '../components/backdrop/backdrop';
 import dom from '../utils/dom';
 import layoutManager from '../components/layoutManager';
 import inputManager from './inputManager';
@@ -24,13 +24,14 @@ import { getMenuLinks } from '../scripts/settings/webSettings';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
-import datetime from '../scripts/datetime';
+import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
 
 import '../elements/emby-button/paper-icon-button-light';
 
 import 'material-design-icons-iconfont';
 import '../styles/scrollstyles.scss';
 import '../styles/flexstyles.scss';
+import '../styles/backdropControl.scss';
 
 function renderHeader() {
     let html = '';
@@ -42,13 +43,30 @@ function renderHeader() {
     html += '<h3 class="pageTitle" aria-hidden="true"></h3>';
     html += '</div>';
     html += '<div class="headerRight">';
+	
+	html += '<div id="backdropWidget" class="hide" style="height: 3.2rem;margin: 0 .29em !important;display: flex;flex-direction: row;justify-content: center;align-items: center;padding: 0 .4rem;border: 1px groove #99a5ad;">';
+	html += '<button href="#" type="button" id="backdropInfoButton" is="paper-icon-button-light" class="hide headerButton headerBackdropInfoButton headerButtonRight paper-icon-button-light" style="margin: 0"><span class="material-icons image_search"></span></button>';
+	html += '<div id="backdropControlButton" class="hide" style="display: flex;flex-direction: row;margin: 0;font-size: 90%;">';
+	html += '<button href="#" type="button" id="backdropPrevButton" is="paper-icon-button-light" class="headerButton headerBackdropPrevButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_previous"></span></button>';
+	html += '<button href="#" type="button" id="backdropPlayPauseButton" is="paper-icon-button-light" class="headerButton headerBackdropPlayPauseButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: 33%;font-size: 120%;">';
+	html += '<span id="backdropRotationPause" class="material-icons pause"></span><span id="backdropRotationPlay" class="hide material-icons play_arrow"></span>';
+	html += '</button>';
+	html += '<button href="#" type="button" id="backdropNextButton" is="paper-icon-button-light" class="headerButton headerBackdropNextButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_next"></span></button>';
+	html += '</div>';
+	html += '<div id="backdropContrast" class="hide">';
+	html += '<div class="sliderContainer">';
+	html += '<input is="emby-slider" id="backdropContrastSlider" label="" nobubble="" type="range" min="0" max="10" />';
+	html += '</div>';
+	html += '</div>';
+	html += '</div>';
+	
     html += '<button is="paper-icon-button-light" class="headerSyncButton syncButton headerButton headerButtonRight hide"><span class="material-icons groups" aria-hidden="true"></span></button>';
     html += '<span class="headerSelectedPlayer"></span>';
     html += '<button is="paper-icon-button-light" class="headerAudioPlayerButton audioPlayerButton headerButton headerButtonRight hide"><span class="material-icons music_note" aria-hidden="true"></span></button>';
     html += '<button is="paper-icon-button-light" class="headerCastButton castButton headerButton headerButtonRight hide"><span class="material-icons cast" aria-hidden="true"></span></button>';
     html += '<button type="button" is="paper-icon-button-light" class="headerButton headerButtonRight headerSearchButton hide"><span class="material-icons search" aria-hidden="true"></span></button>';
     html += '<button is="paper-icon-button-light" class="headerButton headerButtonRight headerUserButton hide"><span class="material-icons person" aria-hidden="true"></span></button>';
-    html += '<div class="currentTimeText hide"></div>';
+
     html += '</div>';
     html += '</div>';
     html += '<div class="headerTabs sectionTabs hide">';
@@ -68,13 +86,16 @@ function renderHeader() {
     headerAudioPlayerButton = skinHeader.querySelector('.headerAudioPlayerButton');
     headerSearchButton = skinHeader.querySelector('.headerSearchButton');
     headerSyncButton = skinHeader.querySelector('.headerSyncButton');
-    currentTimeText = skinHeader.querySelector('.currentTimeText');
+	backdropInfoButton = skinHeader.querySelector('#backdropInfoButton');
+	backdropPrevButton = skinHeader.querySelector('#backdropPrevButton');
+	backdropNextButton = skinHeader.querySelector('#backdropNextButton');
+	backdropContrastSlider = skinHeader.querySelector('#backdropContrastSlider');
+	backdropPlayPauseButton = skinHeader.querySelector('#backdropPlayPauseButton');
 
     retranslateUi();
     lazyLoadViewMenuBarImages();
     bindMenuEvents();
     updateCastIcon();
-    updateClock();
 }
 
 function getCurrentApiClient() {
@@ -127,6 +148,12 @@ function retranslateUi() {
     if (headerUserButton) {
         headerUserButton.title = globalize.translate('Settings');
     }
+	
+	if (backdropInfoButton) backdropInfoButton.title = globalize.translate('BackdropInfo');
+	if (backdropPrevButton) backdropPrevButton.title = globalize.translate('BackdropPrevious');
+	if (backdropContrastSlider) backdropContrastSlider.title = globalize.translate('BackdropContrastTool');
+	if (backdropNextButton) backdropNextButton.title = globalize.translate('BackdropNext');
+	if (backdropPlayPauseButton) backdropPlayPauseButton.title = globalize.translate('BackdropPause');
 }
 
 function updateUserInHeader(user) {
@@ -184,7 +211,10 @@ function updateUserInHeader(user) {
             headerSearchButton.classList.add('hide');
         }
     }
-
+	
+	if (enableBackdrops() && enableBackdropWidget()) showBackdropWidget();
+	else hideBackdropWidget();
+	
     requiresUserRefresh = false;
 }
 
@@ -198,17 +228,26 @@ function updateHeaderUserButton(src) {
     }
 }
 
-function updateClock() {
-    if (layoutManager.tv) {
-        currentTimeText.classList.remove('hide');
-        setInterval(function() {
-            currentTimeText.innerText = datetime.getDisplayTime(new Date());
-        }, 1000);
-    } else {
-        currentTimeText.classList.add('hide');
-    }
+function gotoBackdropInfo() {
+	appRouter.show(backdropInfoButton.href);
 }
 
+function onPrevBackdropClick() {
+	showPrevBackdrop();
+}
+
+function onBackdropContrast(e) {
+	setBackdropContrast(e.target.value);
+}
+
+function onNextBackdropClick() {
+	showNextBackdrop();
+}
+
+function onBackdropPlayPauseClick() {
+	pauseBackdrop();
+}
+	
 function showSearch() {
     inputManager.handleCommand('search');
 }
@@ -238,6 +277,26 @@ function bindMenuEvents() {
         headerSearchButton.addEventListener('click', showSearch);
     }
 
+	if (backdropInfoButton) {
+		backdropInfoButton.addEventListener('click', gotoBackdropInfo);
+	}
+	
+	if (backdropPrevButton) {
+		backdropPrevButton.addEventListener('click', onPrevBackdropClick);
+	}
+
+	if (backdropContrastSlider) {
+		backdropContrastSlider.addEventListener('input', onBackdropContrast);
+	}
+	
+	if (backdropNextButton) {
+		backdropNextButton.addEventListener('click', onNextBackdropClick);
+	}
+	
+	if (backdropPlayPauseButton) {
+		backdropPlayPauseButton.addEventListener('click', onBackdropPlayPauseClick);
+	}
+		
     headerUserButton.addEventListener('click', onHeaderUserButtonClick);
     headerHomeButton.addEventListener('click', onHeaderHomeButtonClick);
 
@@ -698,7 +757,12 @@ let headerCastButton;
 let headerSearchButton;
 let headerAudioPlayerButton;
 let headerSyncButton;
-let currentTimeText;
+let backdropInfoButton;
+let backdropPrevButton;
+let backdropContrastSlider;
+let backdropNextButton;
+let backdropPlayPauseButton;
+
 const enableLibraryNavDrawer = layoutManager.desktop;
 const enableLibraryNavDrawerHome = !layoutManager.tv;
 const skinHeader = document.querySelector('.skinHeader');
@@ -859,6 +923,7 @@ const LibraryMenu = {
     },
     setTabs,
     setDefaultTitle,
+    updateHeaderUserButton,
     setTitle,
     setTransparentMenu
 };
