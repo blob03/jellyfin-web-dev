@@ -8,7 +8,6 @@ import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { EventType } from 'constants/eventType';
 import { queryClient } from 'utils/query/queryClient';
-import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast, showBackdropWidget, hideBackdropWidget } from '../components/backdrop/backdrop';
 import dom from '../utils/dom';
 import layoutManager from '../components/layoutManager';
 import inputManager from './inputManager';
@@ -25,13 +24,15 @@ import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts'; 
 
-import '../elements/emby-button/paper-icon-button-light';
 
+import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast, showBackdropWidget, hideBackdropWidget } from '../components/backdrop/backdrop';
+import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
+import '../styles/backdropControl.scss';
+import '../elements/emby-button/paper-icon-button-light';
 import 'material-design-icons-iconfont';
 import '../styles/scrollstyles.scss';
 import '../styles/flexstyles.scss';
-import '../styles/backdropControl.scss';
-import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
+
 function renderHeader() {
     let html = '';
     html += '<div class="flex align-items-center flex-grow headerTop">';
