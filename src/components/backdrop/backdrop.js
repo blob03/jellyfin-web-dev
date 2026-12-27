@@ -216,9 +216,10 @@ export function setBackdrops(items, imageOptions, enableImageRotation) {
 		hideBackdropWidget();
 		return;
 	}
-	if (images.list.length == 1) {
-		setBackdropImage(images.list[0]);
+	if (images?.list?.length === 1) {
+		clearBackdrop();
 		hideBackdropWidget();
+		setBackdropImage(images.list[0]);
 		return;	
 	}
 
@@ -228,13 +229,13 @@ export function setBackdrops(items, imageOptions, enableImageRotation) {
 export function startRotation(images, enableImageRotation) {
 	clearRotation();
 
-	if (images && images.list.length) {
+	if (images?.list?.length) {
 		if (enableImageRotation === false || !enableRotation()) {
 			setBackdropImage(images.list[0]);
 			hideBackdropWidget();
 			return;
 		}
-		if (!isEqual(images.list, _currentRotatingImages.list)) {
+		if (!isEqual(images?.list, _currentRotatingImages.list)) {
 			_currentRotatingImages = { ...images };
 			_currentRotationIndex = 0;
 		}
@@ -398,7 +399,7 @@ export function pauseBackdrop(x) {
 			_bpl.classList.add('hide');
 			_bpa.classList.remove('hide');
 			_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
-			onRotationInterval(+1);
+			onRotationInterval(1);
 		}
 	} else { 
 		x = (x === true);
