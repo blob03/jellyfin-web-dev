@@ -23,8 +23,6 @@ import { getMenuLinks } from '../scripts/settings/webSettings';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts'; 
-
-
 import { showPrevBackdrop, showNextBackdrop, pauseBackdrop, setBackdropContrast, showBackdropWidget, hideBackdropWidget } from '../components/backdrop/backdrop';
 import { enableBackdrops, enableBackdropWidget } from './settings/userSettings';
 import '../styles/backdropControl.scss';
