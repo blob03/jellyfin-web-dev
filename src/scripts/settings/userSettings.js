@@ -1,6 +1,6 @@
+import { getDisplayPreferenceApi } from '@jellyfin/sdk/lib/utils/api/display-preference-api';
+
 import { getDisplayPreferencesQuery } from 'hooks/api/useDisplayPreferences';
-import { getUserQuery } from 'hooks/api/useUser';
-import { QUERY_KEY } from 'hooks/useUsers';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { StillWatchingOptions } from 'plugins/stillWatching/constants';
 import Events from 'utils/events';
@@ -17,7 +17,14 @@ const CLIENT_ID = 'emby';
 function onSaveTimeout() {
     const self = this;
     self.saveTimeout = null;
-    self.currentApiClient.updateDisplayPreferences(DISPLAY_PREFERENCES_ID, self.displayPrefs, self.currentUserId, CLIENT_ID);
+    const api = ServerConnections.getApi(self.currentServerId);
+    getDisplayPreferenceApi(api)
+        .updateDisplayPreferences({
+            client: CLIENT_ID,
+            userId: self.currentUserId,
+            displayPreferencesId: DISPLAY_PREFERENCES_ID,
+            displayPreferencesDto: self.displayPrefs
+        });
 }
 
 function saveServerPreferences(instance) {
@@ -69,14 +76,13 @@ export class UserSettings {
             clearTimeout(this.saveTimeout);
         }
 
-        // Resolve the ApiClient and Server ID from the input
-        const apiClient = typeof apiClientOrId === 'string' ? ServerConnections.getApi(apiClientOrId) : apiClientOrId;
-        const serverId = typeof apiClientOrId === 'string' ? apiClientOrId : apiClient?.serverId();
+        // Resolve the Server ID from the input
+        const serverId = typeof apiClientOrId === 'string' ? apiClientOrId : apiClientOrId?.serverId();
 
         this.currentUserId = userId;
-        this.currentApiClient = apiClient;
+        this.currentServerId = serverId;
 
-        if (!userId || !apiClient) {
+        if (!userId || !serverId) {
             this.displayPrefs = null;
             return Promise.resolve();
         }
@@ -85,7 +91,7 @@ export class UserSettings {
 
         const api = ServerConnections.getApi(serverId);
         return queryClient
-            .fetchQuery(getDisplayPreferencesQuery(
+            .query(getDisplayPreferencesQuery(
                 api,
                 {
                     displayPreferencesId: DISPLAY_PREFERENCES_ID,
@@ -136,29 +142,6 @@ export class UserSettings {
         }
 
         return appSettings.get(name, userId);
-    }
-
-    /**
-     * Get or set user config.
-     * @param {Object|undefined} config - Configuration or undefined.
-     * @return {Object|Promise} Configuration or Promise.
-     */
-    serverConfig(config) {
-        const apiClient = this.currentApiClient;
-        if (config) {
-            return apiClient
-                .updateUserConfiguration(this.currentUserId, config)
-                .then(() => {
-                    queryClient.invalidateQueries({
-                        queryKey: [ QUERY_KEY, this.currentUserId ]
-                    });
-                });
-        }
-
-        const api = ServerConnections.getApi(apiClient.serverId());
-        return queryClient
-            .fetchQuery(getUserQuery(api, { userId: this.currentUserId }))
-            .then(user => user.Configuration);
     }
 
     /**
@@ -214,6 +197,27 @@ export class UserSettings {
         return toBoolean(this.get('enableCinemaMode', false), true);
     }
 
+	/**
+     * Get or set 'Backdrop widget' state.
+     * @param {boolean|undefined} val - Between 0 and 3 inclusively.
+     * @return {boolean} 'Backdrop widget' state.
+		0: Nothing
+		7: Everything
+		1: Details
+		2: Control pannel
+		4: BackdropContrast
+     */
+    enableBackdropWidget(val) {
+		if (val !== undefined) 
+            return this.set('backdropWidget', parseInt(val, 10));
+        
+		const bw = parseInt(this.get('backdropWidget'), 10);
+		if (isNaN(bw) || bw < 0 || bw > 7) 
+			return 0; // default to 0 (none).
+        else 
+            return bw;
+    }
+	
     /**
      * Get or set 'Enable Audio Normalization' state.
      * @param {string|undefined} val - Flag to enable 'Enable Audio Normalization' or undefined.
@@ -316,6 +320,62 @@ export class UserSettings {
         }
 
         return toBoolean(this.get('enableBackdrops', false), false);
+    }
+
+    /**
+     * Get or set 'Clock' state.
+     * @param {boolean|undefined} [val] - Flag to enable 'Clock' or undefined.
+     * @return {boolean} 'Clock' state.
+     */
+    enableClock(val) {
+        if (val !== undefined) {
+            return this.set('enableClock', val.toString());
+        }
+
+        return toBoolean(this.get('enableClock'), false);
+    }
+
+    /**
+     * Get or set 'Date hidden' state.
+     * @param {boolean|undefined} [val] - Flag to hide 'Date' or undefined.
+     * @return {boolean} 'Date hidden' state.
+     */
+    clockDateHidden(val) {
+        if (val !== undefined) {
+            return this.set('clockDateHidden', val.toString());
+        }
+
+        return toBoolean(this.get('clockDateHidden'), false);
+    }
+
+    /**
+     * Get or set 'Clock' time format index.
+     * @param {int|undefined} [val] - index of time format or undefined.
+     * @return {saved index of time format}.
+     */
+    clockTimeFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockTimeFmt', val.toString());
+        }
+        val = this.get('clockTimeFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
+    }
+
+    /**
+     * Get or set 'Clock' date format index.
+     * @param {int|undefined} [val] - index of date format or undefined.
+     * @return {saved index of date format}.
+     */
+    clockDateFmt(val) {
+        if (val !== undefined) {
+            if (isNaN(val)) val = 0;
+            return this.set('clockDateFmt', val.toString());
+        }
+        val = this.get('clockDateFmt');
+        if (isNaN(val)) val = 0;
+        return parseInt(val, 10);
     }
 
     /**
@@ -741,11 +801,14 @@ export const currentSettings = new UserSettings;
 export const setUserInfo = currentSettings.setUserInfo.bind(currentSettings);
 export const set = currentSettings.set.bind(currentSettings);
 export const get = currentSettings.get.bind(currentSettings);
-export const serverConfig = currentSettings.serverConfig.bind(currentSettings);
 export const allowedAudioChannels = currentSettings.allowedAudioChannels.bind(currentSettings);
 export const preferFmp4HlsContainer = currentSettings.preferFmp4HlsContainer.bind(currentSettings);
 export const limitSegmentLength = currentSettings.limitSegmentLength.bind(currentSettings);
 export const enableCinemaMode = currentSettings.enableCinemaMode.bind(currentSettings);
+export const enableClock = currentSettings.enableClock.bind(currentSettings);
+export const clockDateHidden = currentSettings.clockDateHidden.bind(currentSettings);
+export const clockTimeFmt = currentSettings.clockTimeFmt.bind(currentSettings);
+export const clockDateFmt = currentSettings.clockDateFmt.bind(currentSettings);
 export const selectAudioNormalization = currentSettings.selectAudioNormalization.bind(currentSettings);
 export const enableNextVideoInfoOverlay = currentSettings.enableNextVideoInfoOverlay.bind(currentSettings);
 export const enableVideoRemainingTime = currentSettings.enableVideoRemainingTime.bind(currentSettings);
@@ -754,6 +817,7 @@ export const enableThemeVideos = currentSettings.enableThemeVideos.bind(currentS
 export const enableFastFadein = currentSettings.enableFastFadein.bind(currentSettings);
 export const enableBlurhash = currentSettings.enableBlurhash.bind(currentSettings);
 export const enableBackdrops = currentSettings.enableBackdrops.bind(currentSettings);
+export const enableBackdropWidget = currentSettings.enableBackdropWidget.bind(currentSettings);
 export const detailsBanner = currentSettings.detailsBanner.bind(currentSettings);
 export const useEpisodeImagesInNextUpAndResume = currentSettings.useEpisodeImagesInNextUpAndResume.bind(currentSettings);
 export const language = currentSettings.language.bind(currentSettings);

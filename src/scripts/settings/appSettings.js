@@ -32,6 +32,14 @@ class AppSettings {
         return toBoolean(this.get('enableGamepad'), false);
     }
 
+    enableAutosearch(val) {
+        if (val !== undefined) {
+            return this.set('autoSearch', val.toString());
+        }
+
+        return toBoolean(this.get('autoSearch'), true);
+    }
+
     /**
      * Get or set 'Enable smooth scroll' state.
      * @param {boolean|undefined} val - Flag to enable 'Enable smooth scroll' or undefined.
