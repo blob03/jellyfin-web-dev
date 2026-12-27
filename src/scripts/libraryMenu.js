@@ -102,6 +102,11 @@ function renderHeader() {
     currentDateButton = skinHeader.querySelector('.currentDateButton');
     currentTimeButton = skinHeader.querySelector('.currentTimeButton');
     currentNoteText = skinHeader.querySelector('.currentNoteText');
+    backdropInfoButton = skinHeader.querySelector('#backdropInfoButton');
+	backdropPrevButton = skinHeader.querySelector('#backdropPrevButton');
+	backdropNextButton = skinHeader.querySelector('#backdropNextButton');
+	backdropContrastSlider = skinHeader.querySelector('#backdropContrastSlider');
+	backdropPlayPauseButton = skinHeader.querySelector('#backdropPlayPauseButton');
     retranslateUi();
     lazyLoadViewMenuBarImages();
     bindMenuEvents();
@@ -158,6 +163,12 @@ function retranslateUi() {
     if (headerUserButton) {
         headerUserButton.title = globalize.translate('Settings');
     }
+
+    if (backdropInfoButton) backdropInfoButton.title = globalize.translate('BackdropInfo');
+	if (backdropPrevButton) backdropPrevButton.title = globalize.translate('BackdropPrevious');
+	if (backdropContrastSlider) backdropContrastSlider.title = globalize.translate('BackdropContrastTool');
+	if (backdropNextButton) backdropNextButton.title = globalize.translate('BackdropNext');
+	if (backdropPlayPauseButton) backdropPlayPauseButton.title = globalize.translate('BackdropPause');
 }
 
 function updateUserInHeader(user) {
@@ -399,7 +410,28 @@ function getDateFormat(Next) {
 
     return fmtDate;
 }
-	
+
+
+function gotoBackdropInfo() {
+	appRouter.show(backdropInfoButton.href);
+}
+
+function onPrevBackdropClick() {
+	showPrevBackdrop();
+}
+
+function onBackdropContrast(e) {
+	setBackdropContrast(e.target.value);
+}
+
+function onNextBackdropClick() {
+	showNextBackdrop();
+}
+
+function onBackdropPlayPauseClick() {
+	pauseBackdrop();
+}
+
 function showSearch() {
     inputManager.handleCommand('search');
 }
@@ -428,6 +460,26 @@ function bindMenuEvents() {
     if (headerSearchButton) {
         headerSearchButton.addEventListener('click', showSearch);
     }
+
+    if (backdropInfoButton) {
+		backdropInfoButton.addEventListener('click', gotoBackdropInfo);
+	}
+	
+	if (backdropPrevButton) {
+		backdropPrevButton.addEventListener('click', onPrevBackdropClick);
+	}
+
+	if (backdropContrastSlider) {
+		backdropContrastSlider.addEventListener('input', onBackdropContrast);
+	}
+	
+	if (backdropNextButton) {
+		backdropNextButton.addEventListener('click', onNextBackdropClick);
+	}
+	
+	if (backdropPlayPauseButton) {
+		backdropPlayPauseButton.addEventListener('click', onBackdropPlayPauseClick);
+	}
 		
     headerUserButton.addEventListener('click', onHeaderUserButtonClick);
     headerHomeButton.addEventListener('click', onHeaderHomeButtonClick);
@@ -895,6 +947,11 @@ let currentDateButton;
 let currentTimeText;
 let currentTimeButton;
 let currentNoteText;
+let backdropInfoButton;
+let backdropPrevButton;
+let backdropContrastSlider;
+let backdropNextButton;
+let backdropPlayPauseButton;
 
 const enableLibraryNavDrawer = layoutManager.desktop;
 const enableLibraryNavDrawerHome = !layoutManager.tv;
