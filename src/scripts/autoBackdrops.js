@@ -1,4 +1,4 @@
-import { clearBackdrop, setBackdropImages, setBackdrops } from '../components/backdrop/backdrop';
+import { clearBackdrop, startRotation, setBackdrops, hideBackdropWidget } from '../components/backdrop/backdrop';
 import * as userSettings from './settings/userSettings';
 import libraryMenu from './libraryMenu';
 import { pageClassOn } from '../utils/dashboard';
@@ -65,9 +65,9 @@ function showBackdrop(type, parentId) {
 
 async function showSplashScreen() {
     const api = ServerConnections.getApi();
-    const brandingOptions = await queryClient.fetchQuery(getBrandingOptionsQuery(api));
+    const brandingOptions = await queryClient.query(getBrandingOptionsQuery(api));
     if (brandingOptions.SplashscreenEnabled) {
-        setBackdropImages([
+        startRotation([
             api.getUri(SPLASHSCREEN_URL, { t: Date.now() })
         ]);
     } else {
@@ -89,9 +89,11 @@ pageClassOn('pageshow', 'page', function () {
             } else {
                 page.classList.remove('backdropPage');
                 clearBackdrop();
+				hideBackdropWidget();
             }
         } else {
             clearBackdrop();
+			hideBackdropWidget();
         }
     }
 });
