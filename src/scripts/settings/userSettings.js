@@ -184,6 +184,19 @@ export class UserSettings {
         return toBoolean(this.get('limitSegmentLength', false), false);
     }
 
+   /**
+     * Get or set 'pinned Header' state.
+     * @param {boolean|undefined} val - mode ref to enable 'pinned Header' or undefined.
+     * @return {boolean} 'pinned Header' state.
+     */
+    enablePinnedHeader(val) {
+        if (val !== undefined) {
+            return this.set('pinnedHeader', val.toString());
+        }
+
+        return toBoolean(this.get('pinnedHeader'), false);
+    }
+	
     /**
      * Get or set 'Cinema Mode' state.
      * @param {boolean|undefined} val - Flag to enable 'Cinema Mode' or undefined.
@@ -805,6 +818,7 @@ export const enableFastFadein = currentSettings.enableFastFadein.bind(currentSet
 export const enableBlurhash = currentSettings.enableBlurhash.bind(currentSettings);
 export const enableBackdrops = currentSettings.enableBackdrops.bind(currentSettings);
 export const enableBackdropWidget = currentSettings.enableBackdropWidget.bind(currentSettings);
+export const enablePinnedHeader = currentSettings.enablePinnedHeader.bind(currentSettings);
 export const detailsBanner = currentSettings.detailsBanner.bind(currentSettings);
 export const useEpisodeImagesInNextUpAndResume = currentSettings.useEpisodeImagesInNextUpAndResume.bind(currentSettings);
 export const language = currentSettings.language.bind(currentSettings);
