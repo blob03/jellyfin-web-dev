@@ -113,11 +113,13 @@ function loadForm(context, user, userSettings) {
     }
 	
 	if (layoutManager.tv) {
+        context.querySelector('.chkPinnedHeaderContainer').classList.remove('hide');
 		context.querySelector('.chkClockContainer').classList.remove('hide');
-	} else {
+    } else {
+        context.querySelector('.chkPinnedHeaderContainer').classList.add('hide');
 		context.querySelector('.chkClockContainer').classList.add('hide');
-	}
-
+    }
+	
 	fillThemes(context.querySelector('#selectTheme'), userSettings.theme());
     fillThemes(context.querySelector('#selectDashboardTheme'), userSettings.dashboardTheme());
 
@@ -145,7 +147,8 @@ function loadForm(context, user, userSettings) {
 	context.querySelector('#backdropToolsContrast').checked = (bWidget & 4);
     context.querySelector('#chkDetailsBanner').checked = userSettings.detailsBanner();
     
-    context.querySelector('#chkDetailsBanner').checked = userSettings.detailsBanner();
+    context.querySelector('#chkPinnedHeader').checked = userSettings.enablePinnedHeader();
+
     context.querySelector('#chkDisableCustomCss').checked = userSettings.disableCustomCss();
     context.querySelector('#txtLocalCustomCss').value = userSettings.customCss();
 
@@ -198,6 +201,12 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
 	userSettingsInstance.enableClock(isClockEnabled);
 	LibraryMenu.updateClock();
 
+    const isPinned = context.querySelector('#chkPinnedHeader').checked;
+    if (userSettingsInstance.enablePinnedHeader() !== isPinned) {
+        userSettingsInstance.enablePinnedHeader(isPinned);
+        const skinHeader = document.querySelector('.skinHeader');
+        skinHeader.classList.toggle('pinned', isPinned);
+    }
     userSettingsInstance.detailsBanner(context.querySelector('#chkDetailsBanner').checked);
     userSettingsInstance.disableCustomCss(context.querySelector('#chkDisableCustomCss').checked);
     userSettingsInstance.customCss(context.querySelector('#txtLocalCustomCss').value);
