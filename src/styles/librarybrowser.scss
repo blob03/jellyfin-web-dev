@@ -231,6 +231,12 @@
     position: relative;
 }
 
+.skinHeader.pinned {
+    /* For some TVs, having a pinned header bar makes more sense.
+       So we leave it as an option in the display settings. */
+    position: fixed; 
+}
+
 .hiddenViewMenuBar .skinHeader {
     display: none;
 }
@@ -394,7 +400,7 @@
         align-items: center;
         justify-content: center;
         position: relative;
-        margin-top: -4.3em;
+        margin-top: -1.2em;
     }
 
     .libraryPage:not(.noSecondaryNavPage) {
@@ -402,7 +408,7 @@
     }
 
     .pageWithAbsoluteTabs:not(.noSecondaryNavPage) {
-        padding-top: 6.7em !important;
+        padding-top: 7.7em !important;
     }
 
     .absolutePageTabContent {
