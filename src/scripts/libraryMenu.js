@@ -45,7 +45,7 @@ function renderHeader() {
     html += '<h3 class="pageTitle" aria-hidden="true"></h3>';
     html += '</div>';
     html += '<div class="headerRight">';
-    html += '<div class="clockFrameButton hide" style="display: flex;flex-direction: column;padding-right: .4em;padding-left: .4em;border: none;background: var(--jf-palette-AppBar-transparentBg);color: var(--jf-palette-text-secondary);">';
+    html += '<div class="clockFrameButton hide" style="display: flex;flex-direction: column;padding-right: .4em;padding-left: .4em;margin: 0 .29em;border: none;background: var(--jf-palette-AppBar-transparentBg);color: var(--jf-palette-text-secondary);">';
     html += '<button class="currentDateButton emby-tab-button emby-button show-focus" style="display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;line-height: 1;padding: 0;font-weight: normal;">';
     html += '<span class="currentDateText" style="font-size: .8em;padding-right: .1em;padding-left: 0;"></span>';
     html += '</button>';
@@ -55,7 +55,7 @@ function renderHeader() {
     html += '</button>';
     html += '</div>';
 
-	html += '<div id="backdropWidget" class="hide" style="display: flex;flex-direction: row;justify-content: center;align-items: center;padding: 0 .4rem;border: 1px groove #99a5ad;">';
+	html += '<div id="backdropWidget" class="hide" style="display: flex;flex-direction: row;justify-content: center;align-items: center;margin: 0 .29em;padding: 0 .4rem;border: 1px groove #99a5ad;">';
 	html += '<button href="#" type="button" id="backdropInfoButton" is="paper-icon-button-light" class="hide headerButton headerBackdropInfoButton headerButtonRight paper-icon-button-light" style="margin: 0"><span class="material-icons image_search"></span></button>';
 	html += '<div id="backdropControlButton" class="hide" style="display: flex;flex-direction: row;margin: 0;font-size: 90%;">';
 	html += '<button href="#" type="button" id="backdropPrevButton" is="paper-icon-button-light" class="headerButton headerBackdropPrevButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_previous"></span></button>';
