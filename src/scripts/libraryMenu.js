@@ -20,6 +20,7 @@ import groupSelectionMenu from '../plugins/syncPlay/ui/groupSelectionMenu';
 import browser from './browser';
 import imageHelper from '../utils/image';
 import { getMenuLinks } from '../scripts/settings/webSettings';
+import { enablePinnedHeader } from '../scripts/settings/userSettings'
 import Dashboard, { pageClassOn } from '../utils/dashboard';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts'; 
@@ -64,9 +65,9 @@ function renderHeader() {
 	html += '</button>';
 	html += '<button href="#" type="button" id="backdropNextButton" is="paper-icon-button-light" class="headerButton headerBackdropNextButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_next"></span></button>';
 	html += '</div>';
-	html += '<div id="backdropContrast" class="hide">';
+	html += '<div id="backdropContrast" class="hide" style="width: 6rem;">';
 	html += '<div class="sliderContainer">';
-	html += '<input is="emby-slider" id="backdropContrastSlider" label="" nobubble="" type="range" min="0" max="10" />';
+	html += '<input is="emby-slider" id="backdropContrastSlider" label="" type="range" min="0" max="10" />';
 	html += '</div>';
 	html += '</div>';
 	html += '</div>';
@@ -227,9 +228,12 @@ function updateUserInHeader(user) {
         }
     }
 
-  updateClock();
+    const isPinned = enablePinnedHeader();
+    skinHeader.classList.toggle('pinned', isPinned);
+  
+    updateClock();
 
-  requiresUserRefresh = false;
+    requiresUserRefresh = false;
 }
 
 function updateHeaderUserButton(src) {
