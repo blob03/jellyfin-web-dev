@@ -38,12 +38,14 @@ import '../styles/backdropControl.scss';
 function renderHeader() {
     let html = '';
     html += '<div class="flex align-items-center flex-grow headerTop">';
+	
     html += '<div class="headerLeft">';
     html += '<button type="button" is="paper-icon-button-light" class="headerButton headerButtonLeft headerBackButton hide"><span class="material-icons ' + (browser.safari ? 'chevron_left' : 'arrow_back') + '" aria-hidden="true"></span></button>';
     html += '<button type="button" is="paper-icon-button-light" class="headerButton headerHomeButton hide barsMenuButton headerButtonLeft"><span class="material-icons home" aria-hidden="true"></span></button>';
     html += '<button type="button" is="paper-icon-button-light" class="headerButton mainDrawerButton barsMenuButton headerButtonLeft hide"><span class="material-icons menu" aria-hidden="true"></span></button>';
     html += '<h3 class="pageTitle" aria-hidden="true"></h3>';
     html += '</div>';
+	
     html += '<div class="headerRight">';
     html += '<div class="clockFrameButton hide" style="display: flex;flex-direction: column;padding-right: .4em;padding-left: .4em;border: none;background: var(--jf-palette-AppBar-transparentBg);color: var(--jf-palette-text-secondary);">';
     html += '<button class="currentDateButton emby-tab-button emby-button show-focus" style="display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;line-height: 1;padding: 0;font-weight: normal;">';
@@ -54,8 +56,8 @@ function renderHeader() {
     html += '<span class="currentNoteText" style="font-size: .8em;padding-right: 0;padding-left: .1em;"></span>';
     html += '</button>';
     html += '</div>';
-
-   	html += '<div id="backdropWidget" class="hide" style="display: flex;flex-direction: row;justify-content: center;align-items: center;padding: 0 .4rem;">';
+   	html += '<div id="backdropWidget" class="hide" style="display: flex;flex-direction: column;justify-content: center;align-items: center;padding: 0 .4rem;width: 8em;height: 3em;">';
+	html += '<div style="display: flex;flex-direction: row;justify-content: center;align-items: center;">';
 	html += '<button href="#" type="button" id="backdropInfoButton" is="paper-icon-button-light" class="hide headerButton headerBackdropInfoButton headerButtonRight paper-icon-button-light" style="margin: 0"><span class="material-icons image_search"></span></button>';
 	html += '<div id="backdropControlButton" class="hide" style="display: flex;flex-direction: row;margin: 0;font-size: 90%;">';
 	html += '<button href="#" type="button" id="backdropPrevButton" is="paper-icon-button-light" class="headerButton headerBackdropPrevButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_previous"></span></button>';
@@ -64,20 +66,19 @@ function renderHeader() {
 	html += '</button>';
 	html += '<button href="#" type="button" id="backdropNextButton" is="paper-icon-button-light" class="headerButton headerBackdropNextButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_next"></span></button>';
 	html += '</div>';
-	html += '<div id="backdropContrast" class="hide">';
+	html += '</div>';
+	html += '<div id="backdropContrast" class="hide" style="width: 75%;">';
 	html += '<div class="sliderContainer">';
 	html += '<input is="emby-slider" id="backdropContrastSlider" label="" nobubble="" type="range" min="0" max="10" />';
 	html += '</div>';
 	html += '</div>';
 	html += '</div>';
-    
     html += '<button is="paper-icon-button-light" class="headerSyncButton syncButton headerButton headerButtonRight hide"><span class="material-icons groups" aria-hidden="true"></span></button>';
     html += '<span class="headerSelectedPlayer"></span>';
     html += '<button is="paper-icon-button-light" class="headerAudioPlayerButton audioPlayerButton headerButton headerButtonRight hide"><span class="material-icons music_note" aria-hidden="true"></span></button>';
     html += '<button is="paper-icon-button-light" class="headerCastButton castButton headerButton headerButtonRight hide"><span class="material-icons cast" aria-hidden="true"></span></button>';
     html += '<button type="button" is="paper-icon-button-light" class="headerButton headerButtonRight headerSearchButton hide"><span class="material-icons search" aria-hidden="true"></span></button>';
     html += '<button is="paper-icon-button-light" class="headerButton headerButtonRight headerUserButton hide"><span class="material-icons person" aria-hidden="true"></span></button>';
-
     html += '</div>';
     html += '</div>';
     html += '<div class="headerTabs sectionTabs hide">';
