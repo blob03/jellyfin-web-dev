@@ -56,9 +56,7 @@ function renderHeader() {
     html += '<span class="currentNoteText" style="font-size: .8em;padding-right: 0;padding-left: .1em;"></span>';
     html += '</button>';
     html += '</div>';
-   	html += '<div id="backdropWidget" class="hide" style="display: flex;flex-direction: column;justify-content: center;align-items: center;padding: 0 .4rem;width: 8em;height: 3em;">';
-	html += '<div style="display: flex;flex-direction: row;justify-content: center;align-items: center;">';
-	html += '<button href="#" type="button" id="backdropInfoButton" is="paper-icon-button-light" class="hide headerButton headerBackdropInfoButton headerButtonRight paper-icon-button-light" style="margin: 0"><span class="material-icons image_search"></span></button>';
+   	html += '<div id="backdropWidget" class="hide" style="display: flex;flex-direction: column;justify-content: center;align-items: center;padding: 0 .4rem;">';
 	html += '<div id="backdropControlButton" class="hide" style="display: flex;flex-direction: row;margin: 0;font-size: 90%;">';
 	html += '<button href="#" type="button" id="backdropPrevButton" is="paper-icon-button-light" class="headerButton headerBackdropPrevButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_previous"></span></button>';
 	html += '<button href="#" type="button" id="backdropPlayPauseButton" is="paper-icon-button-light" class="headerButton headerBackdropPlayPauseButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: 33%;font-size: 120%;">';
@@ -66,12 +64,16 @@ function renderHeader() {
 	html += '</button>';
 	html += '<button href="#" type="button" id="backdropNextButton" is="paper-icon-button-light" class="headerButton headerBackdropNextButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_next"></span></button>';
 	html += '</div>';
-	html += '</div>';
-	html += '<div id="backdropContrast" class="hide" style="width: 75%;">';
+	html += '<div style="display: flex;flex-direction: row;justify-content: center;align-items: center;">';
+	html += '<button href="#" type="button" id="backdropInfoButton" is="paper-icon-button-light" class="hide headerButton headerBackdropInfoButton headerButtonRight paper-icon-button-light" style="margin: 0"><span class="material-icons image_search"></span></button>';
+	html += '<div id="backdropContrast" class="hide">';
 	html += '<div class="sliderContainer">';
 	html += '<input is="emby-slider" id="backdropContrastSlider" label="" nobubble="" type="range" min="0" max="10" />';
 	html += '</div>';
 	html += '</div>';
+	
+	html += '</div>';
+	
 	html += '</div>';
     html += '<button is="paper-icon-button-light" class="headerSyncButton syncButton headerButton headerButtonRight hide"><span class="material-icons groups" aria-hidden="true"></span></button>';
     html += '<span class="headerSelectedPlayer"></span>';
