@@ -30,8 +30,9 @@ import { enableClock, clockTimeFmt, clockDateFmt, clockDateHidden } from './sett
 import datetime from '../scripts/datetime';
 
 import '../elements/emby-button/paper-icon-button-light';
-import 'material-design-icons-iconfont';
+import '../elements/emby-slider/emby-slider';
 
+import 'material-design-icons-iconfont';
 import '../styles/scrollstyles.scss';
 import '../styles/flexstyles.scss';
 import '../styles/backdropControl.scss';
@@ -65,7 +66,7 @@ function renderHeader() {
 	html += '</button>';
 	html += '<button href="#" type="button" id="backdropNextButton" is="paper-icon-button-light" class="headerButton headerBackdropNextButton headerButtonRight paper-icon-button-light" style="padding: 0;margin: 0;width: auto;"><span class="material-icons skip_next"></span></button>';
 	html += '</div>';
-	html += '<div id="backdropContrast" class="hide" style="width: 6rem;">';
+	html += '<div id="backdropContrast" class="hide" style="width: 3rem;">';
 	html += '<div class="sliderContainer">';
 	html += '<input is="emby-slider" id="backdropContrastSlider" label="" type="range" min="0" max="10" />';
 	html += '</div>';
