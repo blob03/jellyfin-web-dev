@@ -317,39 +317,33 @@ export function hideBackdropWidget() {
 }
 
 function onRotationInterval(x) {
-	if (playbackManager.isPlayingLocally(['Video'])) {
+	if (playbackManager.isPlayingLocally(['Video']) || !userSettings.enableBackdrops()) {
 		return;
 	}
 
-	let i = _currentRotationIndex + (x !== undefined? x:1);
-	if (userSettings.enableBackdrops()) {
-		if (i < 0)
-			i = _currentRotatingImages.list.length - (-i % _currentRotatingImages.list.length);
-		else
-			i = i % _currentRotatingImages.list.length;
-		_currentRotationIndex = i;
-		setBackdropImage(_currentRotatingImages.list[i]);
-		showBackdropWidget(_currentRotatingImages.details[i]);
-	}
+	let i = _currentRotationIndex + (x !== undefined? x:1);	
+	if (i < 0)
+		i = _currentRotatingImages.list.length - (-i % _currentRotatingImages.list.length);
+	else
+		i = i % _currentRotatingImages.list.length;
+	_currentRotationIndex = i;
+	setBackdropImage(_currentRotatingImages.list[i]);
+	showBackdropWidget(_currentRotatingImages.details[i]);
 }
 
 export function showNextBackdrop() {
+	clearInterval(_rotationInterval);
+	_rotationInterval = null;
 	const _delay = userSettings.slideshowInterval();
-	if (_delay && !_onPause) {
-		clearInterval(_rotationInterval);
-		_rotationInterval = null;
-	}
 	onRotationInterval(1);
 	if (_delay && !_onPause)
 		_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
 }
 
 export function showPrevBackdrop() {
+	clearInterval(_rotationInterval);
+	_rotationInterval = null;
 	const _delay = userSettings.slideshowInterval();
-	if (_delay && !_onPause) {
-		clearInterval(_rotationInterval);
-		_rotationInterval = null;
-	}
 	onRotationInterval(-1);
 	if (_delay && !_onPause)
 		_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
@@ -372,9 +366,8 @@ export function pauseBackdrop(x) {
 	const _bpp = document.querySelector('#backdropPlayPauseButton');
 	const _bpa = document.querySelector('#backdropRotationPause');
 	const _bpl = document.querySelector('#backdropRotationPlay');
-	const _bdc = document.querySelector('#backdropControlButton');
 
-	if (!_bpp || !_bpa || !_bpl || !_bdc)
+	if (!_bpp || !_bpa || !_bpl)
 		return;
 	
 	const _delay = userSettings.slideshowInterval();
@@ -386,25 +379,23 @@ export function pauseBackdrop(x) {
 	_bpp.classList.remove('hide');
 	
 	if (x === undefined) {
-		if (_onPause === false) {
-			_onPause = true;
-			toast(globalize.translate('RotationOnPause'));
-			_bpa.classList.add('hide');
-			_bpl.classList.remove('hide');
+		_onPause = !_onPause;
+		if (_onPause === true) {
 			clearInterval(_rotationInterval);
 			_rotationInterval = null;
+			_bpa.classList.add('hide');
+			_bpl.classList.remove('hide');
+			toast(globalize.translate('RotationOnPause'));
 		} else {
-			_onPause = false;
-			toast(globalize.translate('RotationResume'));
+			onRotationInterval(1);
+			_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
 			_bpl.classList.add('hide');
 			_bpa.classList.remove('hide');
-			_rotationInterval = setInterval(onRotationInterval, _delay * 1000);
-			onRotationInterval(1);
+			toast(globalize.translate('RotationResume'));
 		}
 	} else { 
-		x = (x === true);
-		_onPause = x;
-		switch(x) {
+		_onPause = (x === true);
+		switch(_onPause) {
 			case true:
 				_bpa.classList.add('hide');
 				_bpl.classList.remove('hide');
